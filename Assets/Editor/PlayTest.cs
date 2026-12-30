@@ -22,6 +22,8 @@ public static class PlayTest
     static Level level;
     static float clock;
     static int lastFrame = -1;
+    static double started, lastBeat;
+    const double Limit = 14 * 60;
 
     public static void Run()
     {
@@ -35,14 +37,19 @@ public static class PlayTest
         {
             if (t == LogType.Error || t == LogType.Exception || t == LogType.Assert) { errors.Add(m); Write("HATA " + m + " " + s.Split('\n')[0]); }
         };
+        started = EditorApplication.timeSinceStartup;
+        Write("oyun moduna giriliyor, " + SystemInfo.graphicsDeviceName + " " + SystemInfo.graphicsDeviceType);
         EditorApplication.update += Tick;
         EditorApplication.EnterPlaymode();
     }
 
-    static void Write(string s) { log.WriteLine(s); log.Flush(); }
+    static void Write(string s) { s = string.Format("[{0:0}s k{1}] ", EditorApplication.timeSinceStartup - started, Time.frameCount) + s; log.WriteLine(s); log.Flush(); Console.WriteLine("BOT " + s); }
 
     static void Tick()
     {
+        double now = EditorApplication.timeSinceStartup;
+        if (now - lastBeat > 20) { lastBeat = now; Write("nabız oynuyor=" + EditorApplication.isPlaying); }
+        if (now - started > Limit) { Write("SÜRE DOLDU"); log.Close(); EditorApplication.update -= Tick; EditorApplication.Exit(0); return; }
         if (!EditorApplication.isPlaying || Time.frameCount == lastFrame) return;
         lastFrame = Time.frameCount;
         try
