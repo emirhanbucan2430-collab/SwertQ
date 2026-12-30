@@ -10,6 +10,7 @@ public class CourseHUD : MonoBehaviour
     public Text messageText;
     public PlayerMotor player;
     public int targetFrameRate = 60;
+    public int maxShortSide = 900;
 
     string course;
     float startTime, messageUntil;
@@ -27,6 +28,17 @@ public class CourseHUD : MonoBehaviour
         QualitySettings.shadowDistance = 35f;
         QualitySettings.skinWeights = SkinWeights.FourBones;
         QualitySettings.antiAliasing = 2;
+        QualitySettings.shadows = ShadowQuality.All;
+        QualitySettings.shadowResolution = ShadowResolution.High;
+        QualitySettings.shadowCascades = 2;
+        QualitySettings.pixelLightCount = 2;
+        // Çok yüksek çözünürlüklü ekranlarda kısa kenarı sınırla: efektler akıcı kalsın
+        int shortSide = Mathf.Min(Screen.width, Screen.height);
+        if (Application.isMobilePlatform && shortSide > maxShortSide)
+        {
+            float k = maxShortSide / (float)shortSide;
+            Screen.SetResolution(Mathf.RoundToInt(Screen.width * k), Mathf.RoundToInt(Screen.height * k), true);
+        }
         homePosition = player.transform.position;
         homeRotation = player.transform.rotation;
         timerText.text = "";

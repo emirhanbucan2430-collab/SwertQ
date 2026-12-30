@@ -1,8 +1,7 @@
 {
  "walkSpeed": 1.6,
  "runSpeed": 5.2,
- "walkClipSpeed": 1.32,
- "runClipSpeed": 4.28,
+ "sprintSpeed": 6.8,
  "items": [
   {
    "name": "Zemin/Zemin",
@@ -29,19 +28,21 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Zemin/Duvar 1",
    "mat": "wall",
    "pos": {
     "x": 0,
-    "y": 1.25,
+    "y": 2.5,
     "z": 56.5
    },
    "size": {
     "x": 114,
-    "y": 2.5,
+    "y": 5,
     "z": 1
    },
    "rot": {
@@ -56,19 +57,21 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Zemin/Duvar 2",
    "mat": "wall",
    "pos": {
     "x": 0,
-    "y": 1.25,
+    "y": 2.5,
     "z": -56.5
    },
    "size": {
     "x": 114,
-    "y": 2.5,
+    "y": 5,
     "z": 1
    },
    "rot": {
@@ -83,19 +86,21 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Zemin/Duvar 3",
    "mat": "wall",
    "pos": {
     "x": 56.5,
-    "y": 1.25,
+    "y": 2.5,
     "z": 0
    },
    "size": {
     "x": 1,
-    "y": 2.5,
+    "y": 5,
     "z": 112
    },
    "rot": {
@@ -110,19 +115,21 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Zemin/Duvar 4",
    "mat": "wall",
    "pos": {
     "x": -56.5,
-    "y": 1.25,
+    "y": 2.5,
     "z": 0
    },
    "size": {
     "x": 1,
-    "y": 2.5,
+    "y": 5,
     "z": 112
    },
    "rot": {
@@ -137,7 +144,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Isınma/01 Direk",
@@ -164,7 +173,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Isınma/02 Direk",
@@ -191,7 +202,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Isınma/03 Kiriş",
@@ -218,7 +231,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Isınma/04 Platform",
@@ -245,7 +260,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Isınma/05 Platform",
@@ -272,7 +289,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Isınma/06 Engelli",
@@ -299,7 +318,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Isınma/07 Engel",
@@ -326,7 +347,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Isınma/08 Platform",
@@ -353,7 +376,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Isınma/09 Platform",
@@ -380,7 +405,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Isınma/10 Platform",
@@ -407,7 +434,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Isınma/11 Bitiş",
@@ -434,7 +463,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Denge/01 Direk",
@@ -461,7 +492,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Denge/02 Direk",
@@ -488,7 +521,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Denge/03 Kiriş",
@@ -515,7 +550,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Denge/04 Basamak",
@@ -542,7 +579,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Denge/05 Kalas",
@@ -569,7 +608,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Denge/06 Ada",
@@ -596,7 +637,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Denge/07 Kalas",
@@ -623,7 +666,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Denge/08 Kazık",
@@ -650,7 +695,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Denge/09 Kazık",
@@ -677,7 +724,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Denge/10 Kazık",
@@ -704,7 +753,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Denge/11 Kalas",
@@ -731,7 +782,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Denge/12 Bitiş",
@@ -758,7 +811,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Hareketli/01 Direk",
@@ -785,7 +840,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Hareketli/02 Direk",
@@ -812,7 +869,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Hareketli/03 Kiriş",
@@ -839,7 +898,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Hareketli/04 Platform",
@@ -866,7 +927,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Hareketli/05 Yana giden",
@@ -893,7 +956,9 @@
    },
    "period": 5.5,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Hareketli/06 Platform",
@@ -920,7 +985,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Hareketli/07 Vagon",
@@ -947,7 +1014,9 @@
    },
    "period": 7,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Hareketli/08 Platform",
@@ -974,7 +1043,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Hareketli/09 Asansör",
@@ -1001,7 +1072,9 @@
    },
    "period": 6,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Hareketli/10 Platform",
@@ -1028,7 +1101,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Hareketli/11 Dönen",
@@ -1055,7 +1130,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 30
+   "spin": 30,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Hareketli/12 Bitiş",
@@ -1082,7 +1159,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Kule/01 Direk",
@@ -1109,7 +1188,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Kule/02 Direk",
@@ -1136,7 +1217,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Kule/03 Kiriş",
@@ -1163,7 +1246,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Kule/04 Gövde",
@@ -1190,7 +1275,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Kule/05 Tepe",
@@ -1217,7 +1304,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Kule/06 Basamak",
@@ -1244,7 +1333,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Kule/07 Basamak",
@@ -1271,7 +1362,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Kule/08 Basamak",
@@ -1298,7 +1391,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Kule/09 Basamak",
@@ -1325,7 +1420,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Kule/10 Basamak",
@@ -1352,7 +1449,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Kule/11 Basamak",
@@ -1379,7 +1478,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Kule/12 Basamak",
@@ -1406,7 +1507,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Kule/13 Basamak",
@@ -1433,7 +1536,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Kule/14 Basamak",
@@ -1460,7 +1565,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Kule/15 Basamak",
@@ -1487,7 +1594,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Kule/16 Basamak",
@@ -1514,15 +1623,1351 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/01 Direk",
+   "mat": "purple",
+   "pos": {
+    "x": 4.667,
+    "y": 1.6,
+    "z": 8.061
+   },
+   "size": {
+    "x": 0.4,
+    "y": 3.2,
+    "z": 0.4
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": false,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/02 Direk",
+   "mat": "purple",
+   "pos": {
+    "x": 8.061,
+    "y": 1.6,
+    "z": 4.667
+   },
+   "size": {
+    "x": 0.4,
+    "y": 3.2,
+    "z": 0.4
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": false,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/03 Kiriş",
+   "mat": "purple",
+   "pos": {
+    "x": 6.364,
+    "y": 3.45,
+    "z": 6.364
+   },
+   "size": {
+    "x": 5.2,
+    "y": 0.5,
+    "z": 0.4
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": false,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/04 Engel",
+   "mat": "purple",
+   "pos": {
+    "x": 9.511,
+    "y": 0.45,
+    "z": 9.511
+   },
+   "size": {
+    "x": 4,
+    "y": 0.9,
+    "z": 0.5
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": false,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/05 Engel",
+   "mat": "purple",
+   "pos": {
+    "x": 12.48,
+    "y": 0.4,
+    "z": 12.48
+   },
+   "size": {
+    "x": 4,
+    "y": 0.8,
+    "z": 0.5
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": false,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/06 Blok",
+   "mat": "purple",
+   "pos": {
+    "x": 16.263,
+    "y": 0.85,
+    "z": 16.263
+   },
+   "size": {
+    "x": 4,
+    "y": 1.7,
+    "z": 3
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": false,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/07 Kayma kapısı",
+   "mat": "wall",
+   "pos": {
+    "x": 19.658,
+    "y": 2.125,
+    "z": 19.658
+   },
+   "size": {
+    "x": 4,
+    "y": 2.15,
+    "z": 1.6
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": false,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/08 Kapı ayağı",
+   "mat": "purple",
+   "pos": {
+    "x": 18.031,
+    "y": 1.6,
+    "z": 21.284
+   },
+   "size": {
+    "x": 0.6,
+    "y": 3.2,
+    "z": 1.6
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": false,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/09 Kapı ayağı",
+   "mat": "purple",
+   "pos": {
+    "x": 21.284,
+    "y": 1.6,
+    "z": 18.031
+   },
+   "size": {
+    "x": 0.6,
+    "y": 3.2,
+    "z": 1.6
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": false,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/10 Tırmanma duvarı",
+   "mat": "rock",
+   "pos": {
+    "x": 22.981,
+    "y": 3.0,
+    "z": 22.981
+   },
+   "size": {
+    "x": 5,
+    "y": 6,
+    "z": 3
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": false,
+   "climb": true
+  },
+  {
+   "name": "Tırmanış/11 Tutamak",
+   "mat": "finish",
+   "pos": {
+    "x": 22.303,
+    "y": 4.289,
+    "z": 21.538
+   },
+   "size": {
+    "x": 0.267,
+    "y": 0.137,
+    "z": 0.14
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": true,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/12 Tutamak",
+   "mat": "orange",
+   "pos": {
+    "x": 22.979,
+    "y": 4.493,
+    "z": 20.861
+   },
+   "size": {
+    "x": 0.18,
+    "y": 0.083,
+    "z": 0.14
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": true,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/13 Tutamak",
+   "mat": "orange",
+   "pos": {
+    "x": 20.717,
+    "y": 2.883,
+    "z": 23.124
+   },
+   "size": {
+    "x": 0.179,
+    "y": 0.113,
+    "z": 0.14
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": true,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/14 Tutamak",
+   "mat": "green",
+   "pos": {
+    "x": 20.405,
+    "y": 1.56,
+    "z": 23.435
+   },
+   "size": {
+    "x": 0.185,
+    "y": 0.135,
+    "z": 0.14
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": true,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/15 Tutamak",
+   "mat": "orange",
+   "pos": {
+    "x": 20.861,
+    "y": 4.587,
+    "z": 22.979
+   },
+   "size": {
+    "x": 0.162,
+    "y": 0.117,
+    "z": 0.14
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": true,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/16 Tutamak",
+   "mat": "orange",
+   "pos": {
+    "x": 20.776,
+    "y": 5.493,
+    "z": 23.065
+   },
+   "size": {
+    "x": 0.141,
+    "y": 0.126,
+    "z": 0.14
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": true,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/17 Tutamak",
+   "mat": "orange",
+   "pos": {
+    "x": 23.079,
+    "y": 1.948,
+    "z": 20.762
+   },
+   "size": {
+    "x": 0.294,
+    "y": 0.112,
+    "z": 0.14
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": true,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/18 Tutamak",
+   "mat": "green",
+   "pos": {
+    "x": 20.93,
+    "y": 5.468,
+    "z": 22.911
+   },
+   "size": {
+    "x": 0.172,
+    "y": 0.138,
+    "z": 0.14
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": true,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/19 Tutamak",
+   "mat": "finish",
+   "pos": {
+    "x": 21.294,
+    "y": 2.334,
+    "z": 22.546
+   },
+   "size": {
+    "x": 0.167,
+    "y": 0.089,
+    "z": 0.14
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": true,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/20 Tutamak",
+   "mat": "blue",
+   "pos": {
+    "x": 21.397,
+    "y": 4.693,
+    "z": 22.443
+   },
+   "size": {
+    "x": 0.234,
+    "y": 0.116,
+    "z": 0.14
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": true,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/21 Tutamak",
+   "mat": "orange",
+   "pos": {
+    "x": 20.57,
+    "y": 2.287,
+    "z": 23.271
+   },
+   "size": {
+    "x": 0.189,
+    "y": 0.122,
+    "z": 0.14
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": true,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/22 Tutamak",
+   "mat": "finish",
+   "pos": {
+    "x": 21.862,
+    "y": 4.095,
+    "z": 21.979
+   },
+   "size": {
+    "x": 0.149,
+    "y": 0.139,
+    "z": 0.14
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": true,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/23 Tutamak",
+   "mat": "green",
+   "pos": {
+    "x": 23.318,
+    "y": 2.303,
+    "z": 20.523
+   },
+   "size": {
+    "x": 0.205,
+    "y": 0.113,
+    "z": 0.14
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": true,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/24 Tutamak",
+   "mat": "orange",
+   "pos": {
+    "x": 21.504,
+    "y": 3.467,
+    "z": 22.337
+   },
+   "size": {
+    "x": 0.141,
+    "y": 0.083,
+    "z": 0.14
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": true,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/25 Tutamak",
+   "mat": "green",
+   "pos": {
+    "x": 22.305,
+    "y": 5.415,
+    "z": 21.535
+   },
+   "size": {
+    "x": 0.159,
+    "y": 0.095,
+    "z": 0.14
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": true,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/26 Tutamak",
+   "mat": "finish",
+   "pos": {
+    "x": 21.436,
+    "y": 2.282,
+    "z": 22.404
+   },
+   "size": {
+    "x": 0.224,
+    "y": 0.127,
+    "z": 0.14
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": true,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/27 Tutamak",
+   "mat": "green",
+   "pos": {
+    "x": 22.2,
+    "y": 4.512,
+    "z": 21.641
+   },
+   "size": {
+    "x": 0.199,
+    "y": 0.098,
+    "z": 0.14
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": true,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/28 Tutamak",
+   "mat": "orange",
+   "pos": {
+    "x": 23.307,
+    "y": 0.916,
+    "z": 20.533
+   },
+   "size": {
+    "x": 0.195,
+    "y": 0.117,
+    "z": 0.14
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": true,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/29 Tutamak",
+   "mat": "blue",
+   "pos": {
+    "x": 21.422,
+    "y": 5.256,
+    "z": 22.418
+   },
+   "size": {
+    "x": 0.227,
+    "y": 0.099,
+    "z": 0.14
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": true,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/30 Tutamak",
+   "mat": "blue",
+   "pos": {
+    "x": 21.317,
+    "y": 4.592,
+    "z": 22.523
+   },
+   "size": {
+    "x": 0.24,
+    "y": 0.123,
+    "z": 0.14
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": true,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/31 Tutamak",
+   "mat": "green",
+   "pos": {
+    "x": 23.466,
+    "y": 1.27,
+    "z": 20.375
+   },
+   "size": {
+    "x": 0.148,
+    "y": 0.139,
+    "z": 0.14
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": true,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/32 Tutamak",
+   "mat": "green",
+   "pos": {
+    "x": 20.464,
+    "y": 4.303,
+    "z": 23.377
+   },
+   "size": {
+    "x": 0.195,
+    "y": 0.095,
+    "z": 0.14
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": true,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/33 Tutamak",
+   "mat": "blue",
+   "pos": {
+    "x": 20.818,
+    "y": 5.527,
+    "z": 23.023
+   },
+   "size": {
+    "x": 0.242,
+    "y": 0.128,
+    "z": 0.14
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": true,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/34 Tutamak",
+   "mat": "green",
+   "pos": {
+    "x": 22.973,
+    "y": 1.11,
+    "z": 20.867
+   },
+   "size": {
+    "x": 0.257,
+    "y": 0.137,
+    "z": 0.14
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": true,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/35 Tutamak",
+   "mat": "blue",
+   "pos": {
+    "x": 20.696,
+    "y": 2.694,
+    "z": 23.144
+   },
+   "size": {
+    "x": 0.164,
+    "y": 0.131,
+    "z": 0.14
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": true,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/36 Tutamak",
+   "mat": "green",
+   "pos": {
+    "x": 20.804,
+    "y": 5.249,
+    "z": 23.037
+   },
+   "size": {
+    "x": 0.239,
+    "y": 0.09,
+    "z": 0.14
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": true,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/37 Tutamak",
+   "mat": "green",
+   "pos": {
+    "x": 23.352,
+    "y": 4.034,
+    "z": 20.489
+   },
+   "size": {
+    "x": 0.191,
+    "y": 0.096,
+    "z": 0.14
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": true,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/38 Tutamak",
+   "mat": "orange",
+   "pos": {
+    "x": 21.621,
+    "y": 1.192,
+    "z": 22.22
+   },
+   "size": {
+    "x": 0.2,
+    "y": 0.139,
+    "z": 0.14
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": true,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/39 Tutamak",
+   "mat": "blue",
+   "pos": {
+    "x": 22.315,
+    "y": 3.054,
+    "z": 21.525
+   },
+   "size": {
+    "x": 0.194,
+    "y": 0.085,
+    "z": 0.14
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": true,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/40 Tutamak",
+   "mat": "blue",
+   "pos": {
+    "x": 21.968,
+    "y": 3.308,
+    "z": 21.873
+   },
+   "size": {
+    "x": 0.22,
+    "y": 0.084,
+    "z": 0.14
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": true,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/41 Tutamak",
+   "mat": "blue",
+   "pos": {
+    "x": 22.526,
+    "y": 3.902,
+    "z": 21.315
+   },
+   "size": {
+    "x": 0.262,
+    "y": 0.102,
+    "z": 0.14
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": true,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/42 Tutamak",
+   "mat": "blue",
+   "pos": {
+    "x": 22.963,
+    "y": 1.816,
+    "z": 20.877
+   },
+   "size": {
+    "x": 0.297,
+    "y": 0.123,
+    "z": 0.14
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": true,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/43 Tutamak",
+   "mat": "blue",
+   "pos": {
+    "x": 22.386,
+    "y": 3.463,
+    "z": 21.455
+   },
+   "size": {
+    "x": 0.142,
+    "y": 0.113,
+    "z": 0.14
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": true,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/44 Tutamak",
+   "mat": "blue",
+   "pos": {
+    "x": 21.379,
+    "y": 1.868,
+    "z": 22.462
+   },
+   "size": {
+    "x": 0.186,
+    "y": 0.11,
+    "z": 0.14
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": true,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/45 Asılma platformu",
+   "mat": "purple",
+   "pos": {
+    "x": 26.658,
+    "y": 7.3,
+    "z": 26.658
+   },
+   "size": {
+    "x": 3,
+    "y": 0.6,
+    "z": 3
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": false,
+   "climb": false
+  },
+  {
+   "name": "Tırmanış/46 Bitiş",
+   "mat": "finish",
+   "pos": {
+    "x": 30.618,
+    "y": 0.25,
+    "z": 30.618
+   },
+   "size": {
+    "x": 5,
+    "y": 0.5,
+    "z": 5
+   },
+   "rot": {
+    "x": 0,
+    "y": 45,
+    "z": 0
+   },
+   "travel": {
+    "x": 0.0,
+    "y": 0,
+    "z": 0.0
+   },
+   "period": 0,
+   "phase": 0,
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Test Alanı/Merdiven 01",
    "mat": "grey",
    "pos": {
-    "x": 22,
+    "x": 38,
     "y": 0.1,
-    "z": 18.0
+    "z": 10.0
    },
    "size": {
     "x": 4,
@@ -1541,15 +2986,17 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Test Alanı/Merdiven 02",
    "mat": "grey",
    "pos": {
-    "x": 22,
+    "x": 38,
     "y": 0.2,
-    "z": 18.45
+    "z": 10.45
    },
    "size": {
     "x": 4,
@@ -1568,15 +3015,17 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Test Alanı/Merdiven 03",
    "mat": "grey",
    "pos": {
-    "x": 22,
+    "x": 38,
     "y": 0.3,
-    "z": 18.9
+    "z": 10.9
    },
    "size": {
     "x": 4,
@@ -1595,15 +3044,17 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Test Alanı/Merdiven 04",
    "mat": "grey",
    "pos": {
-    "x": 22,
+    "x": 38,
     "y": 0.4,
-    "z": 19.35
+    "z": 11.35
    },
    "size": {
     "x": 4,
@@ -1622,15 +3073,17 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Test Alanı/Merdiven 05",
    "mat": "grey",
    "pos": {
-    "x": 22,
+    "x": 38,
     "y": 0.5,
-    "z": 19.8
+    "z": 11.8
    },
    "size": {
     "x": 4,
@@ -1649,15 +3102,17 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Test Alanı/Merdiven 06",
    "mat": "grey",
    "pos": {
-    "x": 22,
+    "x": 38,
     "y": 0.6,
-    "z": 20.25
+    "z": 12.25
    },
    "size": {
     "x": 4,
@@ -1676,15 +3131,17 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Test Alanı/Merdiven 07",
    "mat": "grey",
    "pos": {
-    "x": 22,
+    "x": 38,
     "y": 0.7,
-    "z": 20.7
+    "z": 12.7
    },
    "size": {
     "x": 4,
@@ -1703,15 +3160,17 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Test Alanı/Merdiven 08",
    "mat": "grey",
    "pos": {
-    "x": 22,
+    "x": 38,
     "y": 0.8,
-    "z": 21.15
+    "z": 13.15
    },
    "size": {
     "x": 4,
@@ -1730,15 +3189,17 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Test Alanı/Merdiven 09",
    "mat": "grey",
    "pos": {
-    "x": 22,
+    "x": 38,
     "y": 0.9,
-    "z": 21.6
+    "z": 13.6
    },
    "size": {
     "x": 4,
@@ -1757,15 +3218,17 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Test Alanı/Merdiven 10",
    "mat": "grey",
    "pos": {
-    "x": 22,
+    "x": 38,
     "y": 1.0,
-    "z": 22.05
+    "z": 14.05
    },
    "size": {
     "x": 4,
@@ -1784,15 +3247,17 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Test Alanı/Merdiven üst",
    "mat": "grey",
    "pos": {
-    "x": 22,
+    "x": 38,
     "y": 1,
-    "z": 23.775
+    "z": 15.775
    },
    "size": {
     "x": 4,
@@ -1811,7 +3276,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Test Alanı/Rampa 15",
@@ -1838,7 +3305,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Test Alanı/Rampa 30",
@@ -1865,7 +3334,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Test Alanı/Rampa 45",
@@ -1892,7 +3363,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Test Alanı/Yükseklik 0.5",
@@ -1919,7 +3392,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Test Alanı/Yükseklik 1",
@@ -1946,7 +3421,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Test Alanı/Yükseklik 1.5",
@@ -1973,7 +3450,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Test Alanı/Yükseklik 2",
@@ -2000,7 +3479,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Test Alanı/Boşluk 1",
@@ -2027,7 +3508,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Test Alanı/Boşluk 2",
@@ -2054,7 +3537,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Test Alanı/Boşluk 3",
@@ -2081,7 +3566,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   },
   {
    "name": "Test Alanı/Boşluk 4",
@@ -2108,7 +3595,9 @@
    },
    "period": 0,
    "phase": 0,
-   "spin": 0
+   "spin": 0,
+   "ghost": false,
+   "climb": false
   }
  ],
  "points": [
@@ -2321,6 +3810,51 @@
     "z": 2
    },
    "yaw": 270
+  },
+  {
+   "course": "Tırmanış",
+   "type": "Start",
+   "pos": {
+    "x": 6.364,
+    "y": 0.05,
+    "z": 6.364
+   },
+   "size": {
+    "x": 4.4,
+    "y": 3,
+    "z": 1.2
+   },
+   "yaw": 45
+  },
+  {
+   "course": "Tırmanış",
+   "type": "Checkpoint",
+   "pos": {
+    "x": 23.052,
+    "y": 6.05,
+    "z": 23.052
+   },
+   "size": {
+    "x": 5,
+    "y": 3,
+    "z": 2
+   },
+   "yaw": 45
+  },
+  {
+   "course": "Tırmanış",
+   "type": "Finish",
+   "pos": {
+    "x": 30.759,
+    "y": 0.55,
+    "z": 30.759
+   },
+   "size": {
+    "x": 4,
+    "y": 3,
+    "z": 2.5
+   },
+   "yaw": 45
   }
  ],
  "signs": [
@@ -2365,11 +3899,21 @@
    "height": 0.7
   },
   {
+   "text": "Tırmanış",
+   "pos": {
+    "x": 6.187,
+    "y": 4.2,
+    "z": 6.187
+   },
+   "yaw": 45,
+   "height": 0.7
+  },
+  {
    "text": "Merdiven",
    "pos": {
-    "x": 22,
+    "x": 38,
     "y": 3.2,
-    "z": 17.5
+    "z": 9.5
    },
    "yaw": 0,
    "height": 0.45

@@ -7,6 +7,7 @@ using UnityEditor.Animations;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEditor.Events;
+using UnityEditor.Rendering;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -26,8 +27,7 @@ public static class ParkurBuilder
     // ---------- level.json ----------
     [Serializable] class Level
     {
-        public float walkSpeed = 1.6f, runSpeed = 5.2f;            // oyundaki hız (m/sn)
-        public float walkClipSpeed = 1.32f, runClipSpeed = 4.28f;  // kliplerin doğal hızı
+        public float walkSpeed = 1.6f, runSpeed = 5.2f, sprintSpeed = 6.8f;   // klipler tam bu hızlara göre yazıldı
         public Item[] items;
         public Point[] points;
         public Sign[] signs;
@@ -37,6 +37,7 @@ public static class ParkurBuilder
         public string name, mat;
         public Vector3 pos, size, rot, travel;
         public float period, phase, spin;
+        public bool ghost, climb;
     }
     [Serializable] class Point { public string course, type; public Vector3 pos, size; public float yaw; }
     [Serializable] class Sign { public string text; public Vector3 pos; public float yaw, height; }
@@ -75,6 +76,8 @@ public static class ParkurBuilder
         AssetDatabase.Refresh();
 
         ImportTexture("Assets/Textures/Grid.png", TextureImporterType.Default, true, 512);
+        ImportTexture("Assets/Textures/Beton.png", TextureImporterType.Default, false, 512);
+        ImportTexture("Assets/Textures/BetonNormal.png", TextureImporterType.NormalMap, false, 512);
         ImportTexture("Assets/Textures/UICircle.png", TextureImporterType.Sprite, true, 256);
         ImportTexture("Assets/Textures/UIRing.png", TextureImporterType.Sprite, true, 256);
         ImportTexture("Assets/Textures/UIArrow.png", TextureImporterType.Sprite, true, 128);
@@ -86,10 +89,10 @@ public static class ParkurBuilder
         Level level = JsonUtility.FromJson<Level>(File.ReadAllText("Assets/Level/level.json"));
 
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-        BuildLighting();
+        Atmosphere air = BuildLighting(level);
         BuildLevel(level);
         PlayerMotor player = BuildPlayer(level);
-        BuildCamera(player);
+        BuildCamera(player, air);
         BuildInterface(player);
 
         EditorSceneManager.SaveScene(scene, ScenePath);
@@ -175,6 +178,17 @@ public static class ParkurBuilder
         PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
 
+        // Mobilde HDR açık olsun: bloom ve parlak bulutlar için
+        foreach (GraphicsTier tier in new[] { GraphicsTier.Tier1, GraphicsTier.Tier2, GraphicsTier.Tier3 })
+        {
+            TierSettings ts = EditorGraphicsSettings.GetTierSettings(BuildTargetGroup.Android, tier);
+            ts.hdr = true;
+            ts.hdrMode = CameraHDRMode.R11G11B10;
+            ts.renderingPath = RenderingPath.Forward;
+            ts.cascadedShadowMaps = true;
+            EditorGraphicsSettings.SetTierSettings(BuildTargetGroup.Android, tier, ts);
+        }
+
         // Dokunmatik arayüz eski Input Manager'ı kullanır; proje yalnızca yeni sistemdeyse "Both" yap
         UnityEngine.Object[] settings = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
         if (settings.Length > 0)
@@ -232,25 +246,33 @@ public static class ParkurBuilder
         mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
         mi.importAnimation = true;
         mi.animationCompression = ModelImporterAnimationCompression.Optimal;
+        mi.animationRotationError = 0.15f;
+        mi.animationPositionError = 0.15f;
         mi.SaveAndReimport();
 
         ModelImporterClipAnimation[] clips = mi.defaultClipAnimations;
         foreach (ModelImporterClipAnimation c in clips)
         {
             c.name = c.takeName.Substring(c.takeName.LastIndexOf('|') + 1);
-            c.loopTime = c.name == "Idle" || c.name == "Walk" || c.name == "Run";
+            c.loopTime = c.name == "Idle" || c.name == "Walk" || c.name == "Run" || c.name == "Sprint" || c.name == "Slide" || c.name == "Hang";
         }
         mi.clipAnimations = clips;
         mi.SaveAndReimport();
     }
 
     // ---------- Malzemeler ----------
-    static bool ScriptablePipeline { get { return GraphicsSettings.currentRenderPipeline != null; } }
+    static Shader FindShader(string name)
+    {
+        Shader sh = Shader.Find(name);
+        if (sh == null) Problem("Shader bulunamadı: " + name);
+        else if (ShaderUtil.ShaderHasError(sh)) Problem("Shader hatalı: " + name);
+        return sh;
+    }
 
-    static Material NewMaterial(string name)
+    static Material NewMaterial(string name, string shaderName)
     {
         string path = GeneratedDir + "/" + name + ".mat";
-        Shader shader = Shader.Find(ScriptablePipeline ? "Universal Render Pipeline/Lit" : "Standard");
+        Shader shader = FindShader(shaderName);
         Material m = AssetDatabase.LoadAssetAtPath<Material>(path);
         if (m == null)
         {
@@ -258,88 +280,117 @@ public static class ParkurBuilder
             AssetDatabase.CreateAsset(m, path);
         }
         m.shader = shader;
+        EditorUtility.SetDirty(m);
         return m;
     }
 
-    static void SetBase(Material m, Color color, Texture texture)
-    {
-        m.SetColor(ScriptablePipeline ? "_BaseColor" : "_Color", color);
-        m.SetTexture(ScriptablePipeline ? "_BaseMap" : "_MainTex", texture);
-    }
+    static Texture2D Tex(string path) { return AssetDatabase.LoadAssetAtPath<Texture2D>(path); }
 
-    static Material CourseMaterial(string key)
+    static Color CourseColor(string key)
     {
         string hex;
         switch (key)
         {
-            case "ground": hex = "#8C95A0"; break;
-            case "wall": hex = "#5B6470"; break;
-            case "green": hex = "#4FBF7A"; break;
-            case "blue": hex = "#4A90E2"; break;
-            case "orange": hex = "#F2994A"; break;
-            case "red": hex = "#E05561"; break;
-            case "finish": hex = "#F2D04A"; break;
-            default: hex = "#C9CFD6"; break;
+            case "ground": hex = "#7E8791"; break;
+            case "wall": hex = "#4A525D"; break;
+            case "rock": hex = "#6E6478"; break;
+            case "green": hex = "#3FB56E"; break;
+            case "blue": hex = "#3B82DE"; break;
+            case "orange": hex = "#F08A38"; break;
+            case "red": hex = "#DE4653"; break;
+            case "purple": hex = "#8C5BE0"; break;
+            case "finish": hex = "#F2C83A"; break;
+            default: hex = "#AEB6BF"; break;
         }
         Color c;
         ColorUtility.TryParseHtmlString(hex, out c);
-        Material m = NewMaterial("Mat_" + key);
-        SetBase(m, c, AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Textures/Grid.png"));
-        m.SetFloat(ScriptablePipeline ? "_Smoothness" : "_Glossiness", 0.15f);
-        EditorUtility.SetDirty(m);
+        return c;
+    }
+
+    static Material CourseMaterial(string key)
+    {
+        Material m = NewMaterial("Mat_" + key, "SwertQ/Arena");
+        m.SetColor("_Color", CourseColor(key));
+        m.SetTexture("_MainTex", Tex("Assets/Textures/Grid.png"));
+        m.SetTexture("_Detail", Tex("Assets/Textures/Beton.png"));
+        m.SetTexture("_BumpMap", Tex("Assets/Textures/BetonNormal.png"));
+        m.SetFloat("_Neon", key == "ground" ? 0.12f : key == "wall" || key == "rock" ? 0f : key == "grey" ? 0.2f : 1f);
         return m;
     }
 
     static Material HeroMaterial()
     {
-        Material m = NewMaterial("Mat_Heroine");
-        SetBase(m, Color.white, AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Character/Heroine_Color.png"));
-        m.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Character/Heroine_Normal.png"));
-        m.EnableKeyword("_NORMALMAP");
-        m.SetTexture("_MetallicGlossMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Character/Heroine_Metallic.png"));
-        m.EnableKeyword(ScriptablePipeline ? "_METALLICSPECGLOSSMAP" : "_METALLICGLOSSMAP");
-        m.SetFloat(ScriptablePipeline ? "_Smoothness" : "_GlossMapScale", 0.8f);
-        EditorUtility.SetDirty(m);
+        Material m = NewMaterial("Mat_Heroine", "SwertQ/Karakter");
+        m.SetTexture("_MainTex", Tex("Assets/Character/Heroine_Color.png"));
+        m.SetTexture("_BumpMap", Tex("Assets/Character/Heroine_Normal.png"));
+        m.SetTexture("_MetallicGlossMap", Tex("Assets/Character/Heroine_Metallic.png"));
         return m;
     }
 
+    /// Bulut ve sisin kullandığı 64³ gürültü dokusu
+    static Texture3D NoiseTexture()
+    {
+        const string path = GeneratedDir + "/Noise3D.asset";
+        byte[] raw = File.ReadAllBytes("Assets/Textures/Noise3D.bytes");
+        Texture3D t = new Texture3D(64, 64, 64, TextureFormat.RG16, false);
+        t.wrapMode = TextureWrapMode.Repeat;
+        t.filterMode = FilterMode.Bilinear;
+        t.SetPixelData(raw, 0);
+        t.Apply(false, false);
+        AssetDatabase.DeleteAsset(path);
+        AssetDatabase.CreateAsset(t, path);
+        return t;
+    }
+
     // ---------- Sahne ----------
-    static void BuildLighting()
+    static Atmosphere BuildLighting(Level level)
     {
         GameObject go = new GameObject("Güneş");
         Light l = go.AddComponent<Light>();
         l.type = LightType.Directional;
-        l.color = new Color(1f, 0.96f, 0.88f);
-        l.intensity = 1.25f;
         l.shadows = LightShadows.Soft;
-        l.shadowStrength = 0.75f;
-        go.transform.rotation = Quaternion.Euler(48f, -35f, 0f);
+        l.shadowStrength = 0.82f;
+        l.shadowBias = 0.04f;
+        l.shadowNormalBias = 0.3f;
+        go.transform.rotation = Quaternion.Euler(40f, -35f, 0f);
 
-        Shader skyShader = Shader.Find("Skybox/Procedural");
-        if (skyShader != null)
-        {
-            string path = GeneratedDir + "/Sky.mat";
-            Material sky = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (sky == null)
-            {
-                sky = new Material(skyShader);
-                AssetDatabase.CreateAsset(sky, path);
-            }
-            sky.SetFloat("_AtmosphereThickness", 0.7f);
-            sky.SetFloat("_Exposure", 1.1f);
-            sky.SetColor("_GroundColor", new Color(0.55f, 0.6f, 0.66f));
-            RenderSettings.skybox = sky;
-        }
+        Material sky = NewMaterial("Sky", "SwertQ/Gokyuzu");
+        RenderSettings.skybox = sky;
         RenderSettings.sun = l;
         RenderSettings.ambientMode = AmbientMode.Trilight;
-        RenderSettings.ambientSkyColor = new Color(0.62f, 0.7f, 0.8f);
-        RenderSettings.ambientEquatorColor = new Color(0.52f, 0.55f, 0.6f);
-        RenderSettings.ambientGroundColor = new Color(0.35f, 0.35f, 0.37f);
-        RenderSettings.fog = true;
-        RenderSettings.fogMode = FogMode.Linear;
-        RenderSettings.fogColor = new Color(0.7f, 0.78f, 0.86f);
-        RenderSettings.fogStartDistance = 50f;
-        RenderSettings.fogEndDistance = 140f;
+        RenderSettings.fog = false;          // sis son işlemde, yüksekliğe göre hesaplanır
+
+        // Gece yanan renkli lambalar: her parkurun başı ve sonu
+        Transform root = new GameObject("Lambalar").transform;
+        List<Light> lamps = new List<Light>();
+        foreach (Point p in level.points)
+        {
+            if (p.type == "Checkpoint") continue;
+            GameObject lamp = new GameObject("Lamba " + p.course);
+            lamp.transform.SetParent(root, false);
+            lamp.transform.position = p.pos + Vector3.up * 2.9f;
+            Light pl = lamp.AddComponent<Light>();
+            pl.type = LightType.Point;
+            pl.range = 11f;
+            pl.color = p.type == "Finish" ? CourseColor("finish") : CourseColor(ColorKey(level, p.course));
+            pl.shadows = LightShadows.None;
+            pl.enabled = false;
+            lamps.Add(pl);
+        }
+
+        Atmosphere air = new GameObject("Atmosfer").AddComponent<Atmosphere>();
+        air.sun = l;
+        air.sky = sky;
+        air.noise = NoiseTexture();
+        air.cloudShader = FindShader("Hidden/SwertQ/BulutHaritasi");
+        air.lamps = lamps.ToArray();
+        return air;
+    }
+
+    static string ColorKey(Level level, string course)
+    {
+        Item first = level.items.FirstOrDefault(i => i.name.StartsWith(course + "/"));
+        return first != null ? first.mat : "grey";
     }
 
     static void BuildLevel(Level level)
@@ -371,7 +422,8 @@ public static class ParkurBuilder
             go.transform.rotation = Quaternion.Euler(it.rot);
             go.AddComponent<MeshFilter>().sharedMesh = BoxMesh(it.size);
             go.AddComponent<MeshRenderer>().sharedMaterial = mat;
-            go.AddComponent<BoxCollider>().size = it.size;
+            if (!it.ghost) go.AddComponent<BoxCollider>().size = it.size;
+            if (it.climb) go.AddComponent<ClimbWall>();
 
             if (it.period > 0f || Mathf.Abs(it.spin) > 0f)
             {
@@ -481,13 +533,16 @@ public static class ParkurBuilder
         PlayerMotor motor = go.AddComponent<PlayerMotor>();
         motor.walkSpeed = level.walkSpeed;
         motor.runSpeed = level.runSpeed;
-        motor.animatedRunSpeed = level.runSpeed;
+        motor.sprintSpeed = level.sprintSpeed;
+        GameObject pivot = new GameObject("Gövde");
+        pivot.transform.SetParent(go.transform, false);
+        motor.visual = pivot.transform;
 
         GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath);
         if (prefab != null)
         {
             GameObject model = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
-            model.transform.SetParent(go.transform, false);
+            model.transform.SetParent(pivot.transform, false);
             model.name = "Model";
             foreach (Transform t in model.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = PlayerLayer;
             Material hero = HeroMaterial();
@@ -510,6 +565,7 @@ public static class ParkurBuilder
             anim.applyRootMotion = false;
             anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             motor.animator = anim;
+            model.AddComponent<BodyIK>().motor = motor;
         }
         return motor;
     }
@@ -521,7 +577,8 @@ public static class ParkurBuilder
         AnimatorController ctrl = AnimatorController.CreateAnimatorControllerAtPath(path);
         ctrl.AddParameter("Speed", AnimatorControllerParameterType.Float);
         ctrl.AddParameter(new AnimatorControllerParameter { name = "Rate", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
-        ctrl.AddParameter("JumpTime", AnimatorControllerParameterType.Float);
+        foreach (string n in new[] { "JumpTime", "AirMove", "ActionTime", "ClimbSide" })
+            ctrl.AddParameter(n, AnimatorControllerParameterType.Float);
 
         AnimationClip[] clips = AssetDatabase.LoadAllAssetsAtPath(ModelPath).OfType<AnimationClip>()
             .Where(c => !c.name.StartsWith("__preview__")).ToArray();
@@ -534,34 +591,47 @@ public static class ParkurBuilder
 
         BlendTree tree;
         AnimatorState loco = ctrl.CreateBlendTreeInController("Locomotion", out tree, 0);
-        tree.blendType = BlendTreeType.Simple1D;
-        tree.blendParameter = "Speed";
-        tree.useAutomaticThresholds = false;
-        tree.AddChild(clip("Idle"), 0f);
-        tree.AddChild(clip("Walk"), level.walkSpeed);
-        tree.AddChild(clip("Run"), level.runSpeed);
-        // Klip temposunu oyun hızına oturt: ayaklar yerde kaymaz
-        ChildMotion[] motions = tree.children;
-        motions[1].timeScale = level.walkSpeed / level.walkClipSpeed;
-        motions[2].timeScale = level.runSpeed / level.runClipSpeed;
-        tree.children = motions;
+        Blend(tree, "Speed", clip("Idle"), 0f, clip("Walk"), level.walkSpeed, clip("Run"), level.runSpeed, clip("Sprint"), level.sprintSpeed);
         loco.speedParameter = "Rate";
         loco.speedParameterActive = true;
 
+        AnimatorState air = ctrl.CreateBlendTreeInController("Air", out tree, 0);
+        Blend(tree, "AirMove", clip("AirStand"), 0f, clip("AirRun"), 1f);
+        TimedBy(air, "JumpTime");            // havadaki poz dikey hızla ilerler
+
+        AnimatorState climb = ctrl.CreateBlendTreeInController("Climb", out tree, 0);
+        Blend(tree, "ClimbSide", clip("ClimbUp"), 0f, clip("ClimbSide"), 1f);
+        TimedBy(climb, "ActionTime");        // tırmanma pozu alınan yolla ilerler
+
         AnimatorStateMachine sm = ctrl.layers[0].stateMachine;
-        AnimatorState air = sm.AddState("Air");
-        air.motion = clip("JumpAir");
-        air.timeParameter = "JumpTime";      // havadaki poz dikey hızla ilerler
-        air.timeParameterActive = true;
-        AnimatorState land = sm.AddState("Land");
-        land.motion = clip("JumpLand");
-        land.speed = 1.3f;
+        foreach (string n in new[] { "Land", "Slide", "Hang" }) sm.AddState(n).motion = clip(n);
+        foreach (string n in new[] { "Roll", "Vault", "Mantle" })
+        {
+            AnimatorState st = sm.AddState(n);
+            st.motion = clip(n);
+            TimedBy(st, "ActionTime");
+        }
         sm.defaultState = loco;
         EditorUtility.SetDirty(ctrl);
         return ctrl;
     }
 
-    static void BuildCamera(PlayerMotor player)
+    static void TimedBy(AnimatorState state, string parameter)
+    {
+        state.timeParameter = parameter;
+        state.timeParameterActive = true;
+    }
+
+    static void Blend(BlendTree tree, string parameter, params object[] motionAndThreshold)
+    {
+        tree.blendType = BlendTreeType.Simple1D;
+        tree.blendParameter = parameter;
+        tree.useAutomaticThresholds = false;
+        for (int i = 0; i < motionAndThreshold.Length; i += 2)
+            tree.AddChild((Motion)motionAndThreshold[i], (float)motionAndThreshold[i + 1]);
+    }
+
+    static void BuildCamera(PlayerMotor player, Atmosphere air)
     {
         GameObject go = new GameObject("Kamera", typeof(Camera), typeof(AudioListener));
         go.tag = "MainCamera";
@@ -574,6 +644,10 @@ public static class ParkurBuilder
         tpc.obstacles = ~(1 << PlayerLayer);
         go.transform.SetPositionAndRotation(new Vector3(0f, 2.7f, -4.4f), Quaternion.Euler(16f, 0f, 0f));
         player.cameraTransform = go.transform;
+        PostEffects post = go.AddComponent<PostEffects>();
+        post.shader = FindShader("Hidden/SwertQ/SonIslem");
+        post.atmosphere = air;
+        post.hero = player.transform;
     }
 
     // ---------- Arayüz ----------
@@ -624,6 +698,14 @@ public static class ParkurBuilder
         jump.gameObject.AddComponent<TouchControls>().type = TouchControlType.Jump;
         Image icon = NewImage(jump.transform, "Ok", arrow, Color.white, false);
         Place(icon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(110f, 110f));
+
+        // Kayma / takla
+        Image slide = NewImage(safe, "Kay", circle, new Color(1f, 1f, 1f, 0.28f), true);
+        Place(slide.rectTransform, new Vector2(1f, 0f), new Vector2(-440f, 150f), new Vector2(170f, 170f));
+        slide.gameObject.AddComponent<TouchControls>().type = TouchControlType.Slide;
+        Image slideIcon = NewImage(slide.transform, "Ok", arrow, Color.white, false);
+        Place(slideIcon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(80f, 80f));
+        slideIcon.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 180f);
 
         // Yazılar
         Text timer = NewText(safe, "Süre", 54, TextAnchor.UpperCenter);

@@ -14,10 +14,14 @@ public class ThirdPersonCamera : MonoBehaviour
     public LayerMask obstacles = ~0;
 
     float yaw, pitch = 16f, currentDistance, lastLook = -99f;
+    public float baseFov = 58f, sprintFov = 68f;
     Vector3 pivot, pivotVelocity;
+    float shake, dip;
+    Camera cam;
 
     void Start()
     {
+        cam = GetComponent<Camera>();
         SnapBehind();
     }
 
@@ -52,7 +56,16 @@ public class ThirdPersonCamera : MonoBehaviour
         }
         pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
 
-        Vector3 goal = target.transform.position + Vector3.up * height;
+        // İnişte sarsıntı, sprintte genişleyen görüş, kaymada alçalma
+        float dt = Time.deltaTime;
+        shake = Mathf.Max(shake, target.Impact);
+        target.Impact = 0f;
+        shake = Mathf.MoveTowards(shake, 0f, 2.8f * dt);
+        bool low = target.Current == PlayerMotor.Mode.Slide || target.Current == PlayerMotor.Mode.Roll;
+        dip = Mathf.Lerp(dip, low ? 0.45f : 0f, 1f - Mathf.Exp(-8f * dt));
+        cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, Mathf.Lerp(baseFov, sprintFov, Mathf.InverseLerp(4.5f, 7f, target.PlanarSpeed)), 1f - Mathf.Exp(-4f * dt));
+
+        Vector3 goal = target.transform.position + Vector3.up * (height - dip);
         pivot = Vector3.SmoothDamp(pivot, goal, ref pivotVelocity, 0.06f);
 
         Vector3 back = Quaternion.Euler(pitch, yaw, 0f) * Vector3.back;
@@ -68,6 +81,8 @@ public class ThirdPersonCamera : MonoBehaviour
     void Apply()
     {
         Quaternion rot = Quaternion.Euler(pitch, yaw, 0f);
-        transform.SetPositionAndRotation(pivot + rot * Vector3.back * currentDistance, rot);
+        float s = shake * shake * 1.6f, t = Time.time * 24f;
+        Quaternion jolt = Quaternion.Euler((Mathf.PerlinNoise(t, 0.3f) - 0.5f) * s * 6f + s * 1.5f, (Mathf.PerlinNoise(0.7f, t) - 0.5f) * s * 5f, (Mathf.PerlinNoise(t, 5.1f) - 0.5f) * s * 4f);
+        transform.SetPositionAndRotation(pivot + rot * Vector3.back * currentDistance, rot * jolt);
     }
 }

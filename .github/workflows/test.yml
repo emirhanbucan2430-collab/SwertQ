@@ -1,0 +1,88 @@
+name: Oyun testi
+
+# Geliştirme dalında oyunu gerçekten oynatır (bot), görüntüleri test-ciktisi dalına koyar.
+on:
+  push:
+    branches: [unity-projesi]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Unity lisans bilgilerini kontrol et
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          eksik=""
+          for ad in UNITY_EMAIL UNITY_PASSWORD; do
+            [ -n "${!ad}" ] || eksik="$eksik $ad"
+          done
+          if [ -n "$eksik" ]; then
+            echo "::error::Eksik gizli bilgi:$eksik (Settings > Secrets and variables > Actions)"
+            exit 1
+          fi
+
+      - name: Yer aç
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: Library
+          key: Library-Android-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-Android-
+
+      - name: Oyunu oynat
+        uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          cliVersion: v0.1.86
+          targetPlatform: Android
+          buildName: test
+          buildMethod: PlayTest.Run
+          manualExit: true
+          enableGpu: true
+          versioning: None
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: test
+          path: build/test
+          if-no-files-found: warn
+
+  cikti:
+    needs: test
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: test
+          path: test
+      - name: Görüntüleri dala koy
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd test && git init -q -b test-ciktisi
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Test $GITHUB_SHA"
+          git push -q -f "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" test-ciktisi

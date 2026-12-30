@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-public enum TouchControlType { Joystick, Look, Jump }
+public enum TouchControlType { Joystick, Look, Jump, Slide }
 
 /// Joystick, kamera sürükleme alanı ve zıplama düğmesi. Her biri kendi parmağını izler.
 public class TouchControls : MonoBehaviour, IPointerDownHandler, IInitializePotentialDragHandler, IDragHandler, IPointerUpHandler
@@ -28,6 +28,11 @@ public class TouchControls : MonoBehaviour, IPointerDownHandler, IInitializePote
         if (type == TouchControlType.Jump)
         {
             GameInput.PressJump();
+            transform.localScale = Vector3.one * 0.9f;
+        }
+        else if (type == TouchControlType.Slide)
+        {
+            GameInput.PressSlide();
             transform.localScale = Vector3.one * 0.9f;
         }
         else if (type == TouchControlType.Joystick)
@@ -82,6 +87,7 @@ public class TouchControls : MonoBehaviour, IPointerDownHandler, IInitializePote
             GameInput.ReleaseJump();
             transform.localScale = Vector3.one;
         }
+        else if (type == TouchControlType.Slide) transform.localScale = Vector3.one;
         else if (type == TouchControlType.Joystick)
         {
             GameInput.Stick = Vector2.zero;

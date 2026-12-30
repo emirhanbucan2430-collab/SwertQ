@@ -6,7 +6,7 @@ public static class GameInput
     public static Vector2 Stick;          // Sanal joystick yazar (-1..1)
     public static bool JumpHeld;          // Zıplama düğmesi basılı mı
     static Vector2 lookDelta;             // Bu karedeki kamera sürüklemesi (piksel)
-    static bool jumpQueued;
+    static bool jumpQueued, slideQueued;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetState()
@@ -14,11 +14,12 @@ public static class GameInput
         Stick = Vector2.zero;
         JumpHeld = false;
         lookDelta = Vector2.zero;
-        jumpQueued = false;
+        jumpQueued = slideQueued = false;
     }
 
     public static void AddLook(Vector2 pixels) { lookDelta += pixels; }
     public static void PressJump() { jumpQueued = true; JumpHeld = true; }
+    public static void PressSlide() { slideQueued = true; }
     public static void ReleaseJump() { JumpHeld = false; }
 
     public static Vector2 ConsumeLook()
@@ -51,6 +52,16 @@ public static class GameInput
         j |= Input.GetKeyDown(KeyCode.Space);
 #endif
         return j;
+    }
+
+    public static bool ConsumeSlide()
+    {
+        bool s = slideQueued;
+        slideQueued = false;
+#if ENABLE_LEGACY_INPUT_MANAGER
+        s |= Input.GetKeyDown(KeyCode.C) || Input.GetKeyDown(KeyCode.LeftControl);
+#endif
+        return s;
     }
 
     public static bool JumpIsHeld
