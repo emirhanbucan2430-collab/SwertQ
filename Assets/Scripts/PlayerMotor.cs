@@ -388,7 +388,7 @@ public class PlayerMotor : MonoBehaviour
         if (Mathf.Abs(n.y) > 0.35f)
         {
             // Kapsül üst köşeye değdi: yan yüzün normalini yatay ışınla bul
-            if (!wall.collider.Raycast(new Ray(new Vector3(p.x, wall.point.y - 0.08f, p.z), dir), out wall, 3f)) return false;
+            if (!wall.collider.Raycast(new Ray(new Vector3(p.x, wall.point.y - 0.08f, p.z), dir), out wall, 3f) || Mathf.Abs(wall.normal.y) > 0.35f) return false;   // rampa engel sayılmaz
             n = wall.normal;
         }
         n.y = 0f;
