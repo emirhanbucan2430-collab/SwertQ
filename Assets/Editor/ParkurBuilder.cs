@@ -108,19 +108,27 @@ public static class ParkurBuilder
         BuildApk("build/Android/SwertQ.apk");
     }
 
+    static readonly List<string> problems = new List<string>();
+
+    static void Problem(string message)
+    {
+        problems.Add(message);
+        Debug.LogError(message);
+    }
+
+    /// Unity Build Automation ayarlarında "Pre-export method" olarak yazılır: ParkurBuilder.PreExport
+    public static void PreExport()
+    {
+        problems.Clear();
+        Build();
+        if (problems.Count > 0) throw new Exception("Sahne kurulurken hata: " + string.Join(" | ", problems.ToArray()));
+        if (!File.Exists(ScenePath)) throw new Exception("Sahne kaydedilemedi: " + ScenePath);
+    }
+
     /// GitHub Actions bunu çağırır: sahneyi kurar, ardından APK üretir. Hata olursa derleme kırmızı biter.
     public static void BuildAndroidCI()
     {
-        List<string> errors = new List<string>();
-        Application.LogCallback onLog = delegate (string message, string stack, LogType type)
-        {
-            if (type == LogType.Error || type == LogType.Exception) errors.Add(message);
-        };
-        Application.logMessageReceived += onLog;
-        try { Build(); }
-        finally { Application.logMessageReceived -= onLog; }
-        if (errors.Count > 0) throw new Exception("Sahne kurulurken hata: " + string.Join(" | ", errors.ToArray()));
-
+        PreExport();
         string path = Argument("-customBuildPath", "build/Android/SwertQ.apk");
         int code;
         if (int.TryParse(Argument("-androidVersionCode", ""), out code) && code > 0)
@@ -185,7 +193,7 @@ public static class ParkurBuilder
     static void ImportTexture(string path, TextureImporterType type, bool sRGB, int maxSize)
     {
         TextureImporter ti = AssetImporter.GetAtPath(path) as TextureImporter;
-        if (ti == null) { Debug.LogError("Doku bulunamadı: " + path); return; }
+        if (ti == null) { Problem("Doku bulunamadı: " + path); return; }
         ti.textureType = type;
         ti.maxTextureSize = maxSize;
         if (type == TextureImporterType.Sprite)
@@ -215,7 +223,7 @@ public static class ParkurBuilder
     static void ImportModel()
     {
         ModelImporter mi = AssetImporter.GetAtPath(ModelPath) as ModelImporter;
-        if (mi == null) { Debug.LogError("Model bulunamadı: " + ModelPath); return; }
+        if (mi == null) { Problem("Model bulunamadı: " + ModelPath); return; }
         mi.materialImportMode = ModelImporterMaterialImportMode.None;
         mi.importCameras = false;
         mi.importLights = false;
@@ -520,7 +528,7 @@ public static class ParkurBuilder
         Func<string, AnimationClip> clip = delegate (string n)
         {
             AnimationClip found = clips.FirstOrDefault(c => c.name == n);
-            if (found == null) Debug.LogError("Animasyon bulunamadı: " + n);
+            if (found == null) Problem("Animasyon bulunamadı: " + n);
             return found;
         };
 
