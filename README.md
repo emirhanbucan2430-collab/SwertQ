@@ -9,6 +9,5 @@ Bir kereliğine **Settings > Secrets and variables > Actions** altına şunlar e
 
 | Ad | Değer |
 | --- | --- |
-| `UNITY_LICENSE` | `Unity_lic.ulf` dosyasının tüm içeriği |
 | `UNITY_EMAIL` | Unity hesabının e-postası |
 | `UNITY_PASSWORD` | Unity hesabının şifresi |
