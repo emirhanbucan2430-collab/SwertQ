@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: test
+  group: test-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -69,7 +69,7 @@ jobs:
 
   cikti:
     needs: test
-    if: always()
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
