@@ -1,0 +1,21 @@
+SWERTQ - Unity 6 (6000.0 veya üstü)
+
+AÇILIŞ
+1. Zip'i bir klasöre çıkar.
+2. Unity Hub > Add > Add project from disk > proje klasörünü seç.
+   Sürüm uyarısı çıkarsa kurulu Unity 6 sürümünü seç.
+3. İlk açılışta sahne kendiliğinden kurulur (Assets/Scenes/ParkurTest.unity). Play'e bas.
+   Kurulmazsa: üst menü Parkur > Sahneyi Yeniden Kur
+
+KONTROLLER
+Telefon : sol joystick (az it = yürü, çok it = koş), sağ tarafı sürükle = kamera, sağ alt düğme = zıpla
+Editör  : WASD, Sol Shift = yürü, Boşluk = zıpla, fareyle sürükle = kamera
+
+TELEFONA KURMA (Android)
+Üst menü Parkur > Android APK Derle  (çıktı: build/Android/SwertQ.apk)
+ya da File > Build Profiles > Android > Switch Platform > Build And Run
+(Unity Hub'da Android Build Support modülü kurulu olmalı)
+
+AYARLAR
+Hız, zıplama yüksekliği, yerçekimi : sahnede "Oyuncu" > Player Motor
+Harita                             : sahnede elle ya da Assets/Level/level.json
