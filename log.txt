@@ -1,0 +1,4 @@
+[0s k1] oyun moduna giriliyor, llvmpipe (LLVM 15.0.7, 256 bits) OpenGLCore
+[0s k1] nabız oynuyor=False
+[98s k1] nabız oynuyor=True
+[193s k6] nabız oynuyor=True
