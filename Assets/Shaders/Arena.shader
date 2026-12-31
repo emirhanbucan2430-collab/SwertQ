@@ -55,8 +55,14 @@ Shader "SwertQ/Arena"
                     ph = h; layer -= st; p -= span * st;
                     h = tex2Dlod(_MainTex, float4(p, 0, lod)).a;
                 }
-                float a = h - layer, b = (layer + st) - ph;
-                p += span * st * saturate(a / max(a + b, 1e-4));
+                // Kesişimi ikili aramayla keskinleştir
+                float2 pa = p + span * st, pb = p; float la1 = layer + st, lb1 = layer;
+                [unroll] for (int r = 0; r < 4; r++)
+                {
+                    float2 pm = (pa + pb) * 0.5; float lm = (la1 + lb1) * 0.5;
+                    if (tex2Dlod(_MainTex, float4(pm, 0, lod)).a >= lm) { pb = pm; lb1 = lm; } else { pa = pm; la1 = lm; }
+                }
+                p = pb;
                 uv = p;
             }
 

@@ -99,6 +99,7 @@ public static class ParkurBuilder
 
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         Atmosphere air = BuildLighting(level);
+        prims.Clear();
         BuildLevel(level);
         BuildNature(level, air);
         PlayerMotor player = BuildPlayer(level);
@@ -457,6 +458,8 @@ public static class ParkurBuilder
                 go.AddComponent<MeshFilter>().sharedMesh = BoxMesh(it.size);
                 go.AddComponent<MeshRenderer>().sharedMaterial = mat;
             }
+            if (!it.ghost && it.mat != "ground" && it.period <= 0f && Mathf.Abs(it.spin) < 0.01f)
+                AddPrim(it.pos, Quaternion.Euler(it.rot), it.size * 0.5f, 0f, CourseColor(it.mat).linear * (it.mat == "wall" || it.mat == "rock" ? 0.62f : 0.8f), it.mat == "wall" || it.mat == "rock" ? 0f : 0.35f);
             if (!it.ghost) go.AddComponent<BoxCollider>().size = it.size;
             if (it.climb) go.AddComponent<ClimbWall>();
 
@@ -554,6 +557,114 @@ public static class ParkurBuilder
         return m;
     }
 
+    // ---------- Işın izleme için mesafe alanı ----------
+    struct Prim { public Vector3 pos, half; public Quaternion inverse; public float round, glow; public Color color; public float reach; }
+    static readonly List<Prim> prims = new List<Prim>();
+
+    static void AddPrim(Vector3 pos, Quaternion rot, Vector3 half, float round, Color color, float glow)
+    {
+        prims.Add(new Prim { pos = pos, half = half - Vector3.one * round, inverse = Quaternion.Inverse(rot), round = round, color = color, glow = glow, reach = half.magnitude });
+    }
+
+    /// Modellerin kaba karşılığı: kutu, yuvarlatılmış kutu ve küre
+    static void NaturePrims(string name, Matrix4x4 m, Quaternion q, float s)
+    {
+        Color marble = new Color(0.42f, 0.37f, 0.29f), stone = new Color(0.22f, 0.20f, 0.16f), leaf = new Color(0.075f, 0.13f, 0.025f), bark = new Color(0.09f, 0.06f, 0.04f);
+        Action<Vector3, Vector3, float, Color, float> add = (c, h, r, col, g) => AddPrim(m.MultiplyPoint3x4(c), q, h * s, r * s, col, g);
+        switch (name)
+        {
+            case "Sutun": add(new Vector3(0, 2.5f, 0), new Vector3(0.44f, 2.5f, 0.44f), 0.3f, marble, 0); add(new Vector3(0, 4.85f, 0), new Vector3(0.64f, 0.18f, 0.64f), 0, marble, 0); break;
+            case "SutunKirik": add(new Vector3(0, 1.2f, 0), new Vector3(0.44f, 1.2f, 0.44f), 0.3f, marble, 0); break;
+            case "Kemer":
+                foreach (float x in new[] { -1.9f, 1.9f }) add(new Vector3(x, 1.85f, 0), new Vector3(0.5f, 1.85f, 0.5f), 0, marble, 0);
+                for (int i = 0; i < 11; i++)
+                {
+                    float a = Mathf.PI * (i + 0.5f) / 11f;
+                    if (i != 6 && i != 7) add(new Vector3(-1.9f * Mathf.Cos(a), 3.62f + 1.9f * Mathf.Sin(a), 0), new Vector3(0.36f, 0.36f, 0.48f), 0.1f, marble, 0);
+                }
+                break;
+            case "Kaya1": add(new Vector3(0, 0.45f, 0), new Vector3(1.3f, 0.75f, 0.75f), 0.35f, stone, 0); break;
+            case "Kaya2": add(new Vector3(0, 0.25f, 0), new Vector3(0.8f, 0.5f, 1.0f), 0.3f, stone, 0); break;
+            case "Kaya3": add(new Vector3(0, 0.9f, 0), new Vector3(1.6f, 1.35f, 1.3f), 0.5f, stone, 0); break;
+            case "Moloz": add(new Vector3(0, 0.2f, 0), new Vector3(0.75f, 0.35f, 0.75f), 0.2f, stone, 0); break;
+            case "Fener": add(new Vector3(0, 0.25f, 0), new Vector3(0.3f, 0.3f, 0.3f), 0, stone, 0); break;
+            case "Agac1Govde": case "Agac2Govde": add(new Vector3(0, 1.6f, 0), new Vector3(0.2f, 1.7f, 0.2f), 0.1f, bark, 0); break;
+            case "Agac1Yaprak": add(new Vector3(0, 4.6f, 0), new Vector3(2.6f, 1.9f, 2.1f), 1.6f, leaf, 0); break;
+            case "Agac2Yaprak": add(new Vector3(0, 4.9f, 0), new Vector3(2.0f, 2.2f, 2.2f), 1.7f, leaf, 0); break;
+        }
+    }
+
+    static float Distance(Prim p, Vector3 w)
+    {
+        Vector3 q = p.inverse * (w - p.pos);
+        q = new Vector3(Mathf.Abs(q.x) - p.half.x, Mathf.Abs(q.y) - p.half.y, Mathf.Abs(q.z) - p.half.z);
+        return Vector3.Max(q, Vector3.zero).magnitude + Mathf.Min(0f, Mathf.Max(q.x, Mathf.Max(q.y, q.z))) - p.round;
+    }
+
+    static void BakeField(Lumen lumen)
+    {
+        const int NX = 328, NY = 40, NZ = 328;
+        Vector3 size = new Vector3(114.8f, 14f, 114.8f), min = new Vector3(-57.4f, -0.1f, -57.4f);
+        const float Band = 3f;
+        float[] d = new float[NX * NY * NZ];
+        int[] id = new int[d.Length];
+        for (int i = 0; i < d.Length; i++) { d[i] = Band; id[i] = -1; }
+        Vector3 cell = new Vector3(size.x / NX, size.y / NY, size.z / NZ);
+        for (int n = 0; n < prims.Count; n++)
+        {
+            Prim p = prims[n];
+            // Uzun duvarda bile yalnızca gereken hücreleri gez
+            Vector3 ext = Vector3.zero;
+            Quaternion rot = Quaternion.Inverse(p.inverse);
+            for (int a = 0; a < 3; a++)
+            {
+                Vector3 axis = rot * (a == 0 ? Vector3.right : a == 1 ? Vector3.up : Vector3.forward) * (p.half[a] + p.round);
+                ext += new Vector3(Mathf.Abs(axis.x), Mathf.Abs(axis.y), Mathf.Abs(axis.z));
+            }
+            ext += Vector3.one * Band;
+            Vector3 lo = p.pos - ext - min, hi = p.pos + ext - min;
+            int x0 = Mathf.Max(0, (int)(lo.x / cell.x)), x1 = Mathf.Min(NX - 1, (int)(hi.x / cell.x)), y0 = Mathf.Max(0, (int)(lo.y / cell.y)), y1 = Mathf.Min(NY - 1, (int)(hi.y / cell.y)), z0 = Mathf.Max(0, (int)(lo.z / cell.z)), z1 = Mathf.Min(NZ - 1, (int)(hi.z / cell.z));
+            for (int z = z0; z <= z1; z++) for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++)
+            {
+                int k = x + NX * (y + NY * z);
+                float v = Distance(p, min + new Vector3((x + 0.5f) * cell.x, (y + 0.5f) * cell.y, (z + 0.5f) * cell.z));
+                if (v < d[k]) { d[k] = v; id[k] = n; }
+            }
+        }
+        byte[] raw = new byte[d.Length];
+        for (int i = 0; i < d.Length; i++) raw[i] = (byte)Mathf.RoundToInt(Mathf.Clamp01((d[i] + 1f) / 4f) * 255f);
+        Color32[] col = new Color32[NX / 2 * (NY / 2) * (NZ / 2)];
+        for (int z = 0; z < NZ / 2; z++) for (int y = 0; y < NY / 2; y++) for (int x = 0; x < NX / 2; x++)
+        {
+            float best = 1e9f;
+            int from = -1;
+            for (int c = 0; c < 8; c++)
+            {
+                int k = x * 2 + (c & 1) + NX * (y * 2 + (c >> 1 & 1) + NY * (z * 2 + (c >> 2 & 1)));
+                if (id[k] >= 0 && d[k] < best) { best = d[k]; from = id[k]; }
+            }
+            if (from < 0) continue;
+            Color a = prims[from].color;    // karekök: koyu renkte hassasiyet
+            col[x + NX / 2 * (y + NY / 2 * z)] = new Color(Mathf.Sqrt(a.r), Mathf.Sqrt(a.g), Mathf.Sqrt(a.b), prims[from].glow);
+        }
+        lumen.field = SaveVolume("SahneSDF", NX, NY, NZ, TextureFormat.R8, t => t.SetPixelData(raw, 0));
+        lumen.fieldColor = SaveVolume("SahneRenk", NX / 2, NY / 2, NZ / 2, TextureFormat.RGBA32, t => t.SetPixels32(col));
+        lumen.fieldMin = min;
+        lumen.fieldSize = size;
+        Debug.Log("Mesafe alanı: " + prims.Count + " parça");
+    }
+
+    static Texture3D SaveVolume(string name, int x, int y, int z, TextureFormat f, Action<Texture3D> fill)
+    {
+        string path = GeneratedDir + "/" + name + ".asset";
+        Texture3D t = new Texture3D(x, y, z, f, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+        fill(t);
+        t.Apply(false, true);
+        AssetDatabase.DeleteAsset(path);
+        AssetDatabase.CreateAsset(t, path);
+        return t;
+    }
+
     static void BuildNature(Level level, Atmosphere air)
     {
         GameObject kit = AssetDatabase.LoadAssetAtPath<GameObject>(NaturePath);
@@ -621,6 +732,7 @@ public static class ParkurBuilder
             g.AddComponent<MeshRenderer>().sharedMaterial = mat;
             if (solid) g.AddComponent<MeshCollider>().sharedMesh = mesh;
             GameObjectUtility.SetStaticEditorFlags(g, StaticEditorFlags.BatchingStatic);
+            NaturePrims(name, Matrix4x4.TRS(pos, Quaternion.Euler(0f, yaw, 0f), Vector3.one * scale), Quaternion.Euler(0f, yaw, 0f), scale);
             return holder;
         };
         Action<Vector3, float> mark = (p, r) => placed.Add(new Vector4(p.x, p.y, p.z, r));
@@ -908,6 +1020,13 @@ public static class ParkurBuilder
         post.shader = FindShader("Hidden/SwertQ/SonIslem");
         post.atmosphere = air;
         post.hero = player.transform;
+        air.hero = player.transform;
+        Lumen lumen = go.AddComponent<Lumen>();
+        lumen.shader = FindShader("Hidden/SwertQ/Lumen");
+        lumen.atmosphere = air;
+        lumen.post = post;
+        lumen.hero = player.transform;
+        BakeField(lumen);
     }
 
     // ---------- Arayüz ----------

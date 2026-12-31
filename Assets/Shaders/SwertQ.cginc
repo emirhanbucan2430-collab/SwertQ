@@ -8,7 +8,7 @@ sampler3D _Noise;
 float4 _CloudWind;              // xz: anlık kayma (m), w: örtü
 sampler2D _SkyA, _SkyB;         // rgb: atmosfer + bulut, a: geçirgenlik
 float4 _SkyShiftA, _SkyShiftB;  // xz: harita çizildiğinden beri kayma
-float _SkyBlend;
+float _SkyBlend, _CloudEvolve;
 
 float cloudCover(float2 xz, float cover, out float tall)
 {
@@ -22,7 +22,8 @@ float cloudShape(float3 q, float cover, float tall)
 {
     float h = (q.y - CLOUD_BASE) / (CLOUD_TOP - CLOUD_BASE);
     if (h <= 0 || h >= 1) return 0;
-    float s = tex3Dlod(_Noise, float4(q / 4200.0, 0)).r * 0.72 + tex3Dlod(_Noise, float4(q / 1500.0 + 0.37, 0)).r * 0.28;
+    // _CloudEvolve: bulutlar yalnızca kaymaz, kabarıp dağılır
+    float s = tex3Dlod(_Noise, float4(q / 4200.0 + float3(0, _CloudEvolve * 0.35, 0), 0)).r * 0.72 + tex3Dlod(_Noise, float4(q / 1500.0 + 0.37 + float3(0, _CloudEvolve, 0), 0)).r * 0.28;
     float profile = smoothstep(0.0, 0.07, h) * smoothstep(tall, tall * 0.35, h);
     return saturate((s * profile - (1 - cover)) / max(cover, 0.05));
 }

@@ -30,7 +30,11 @@ Shader "SwertQ/Yaprak"
             c.rgb += s.Albedo * float3(1.25, 1.35, 0.55) * gi.light.color * back * 1.5;
             return c;
         }
-        void LightingLeaf_GI(SurfaceOutputSwertQ s, UnityGIInput data, inout UnityGI gi) { LightingStandard_GI(toStandard(s), data, gi); gi.indirect.specular = 0; }
+        void LightingLeaf_GI(SurfaceOutputSwertQ s, UnityGIInput data, inout UnityGI gi) { LightingStandard_GI(toStandard(s), data, gi); gi.indirect.specular = 0;
+            #ifdef UNITY_PASS_FORWARDBASE
+            if (_LumenOn > 0.01) { float z; float2 uv = screenUV(s.WorldPos, z); gi.indirect.diffuse = lerp(gi.indirect.diffuse, tracedLight(uv, z) * _LumenOn, 0.75) * s.Occlusion; }
+            #endif
+        }
 
         void vert(inout appdata_full v)
         {

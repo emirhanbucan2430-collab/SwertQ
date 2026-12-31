@@ -10,10 +10,12 @@ public class Atmosphere : MonoBehaviour
     public Shader cloudShader;
     public Material sky;
     public Light[] lamps;
+    public Transform hero;
+    [HideInInspector] public bool lampShadows = true;
     [Range(0f, 1f)] public float time = 0.345f;  // 0 gece yarısı, 0.25 doğuş, 0.5 öğle, 0.75 batış
-    public float dayLength = 420f;               // bir gün kaç saniye
+    public float dayLength = 300f;               // bir gün kaç saniye
     [Range(0f, 1f)] public float coverage = 0.50f;
-    public float wind = 11f;
+    public float wind = 20f;
     public int mapSize = 1024;
     public bool freeze;                          // test için: saat ve bulutlar durur
 
@@ -32,9 +34,12 @@ public class Atmosphere : MonoBehaviour
     readonly float[] mapTravel = new float[3];
     Material cloud;
     int tile, writing = 2;
-    float blend, travelled = 5200f, lampPower = -1f;
+    float blend, travelled = 5200f;
     Vector3 lightColor, ambientTop, ambientLow, nightSky;
-    float sunPower, moonPower;
+    float sunPower, moonPower, evolve;
+
+    /// Hava değişir: bulut örtüsü birkaç dakikada açılıp kapanır.
+    float Cover { get { return coverage + 0.10f * Mathf.Sin(evolve * 9f) + 0.05f * Mathf.Sin(evolve * 23f + 1f); } }
 
     void OnEnable()
     {
@@ -88,6 +93,7 @@ public class Atmosphere : MonoBehaviour
         if (freeze) { UpdateLight(); Bind(); return; }
         time = Mathf.Repeat(time + Time.deltaTime / Mathf.Max(10f, dayLength), 1f);
         travelled += wind * Time.deltaTime;
+        evolve += Time.deltaTime * 0.0045f;
         UpdateLight();
         if (tile == 0) BeginMap(writing);
         DrawTile(maps[writing], tile);
@@ -115,16 +121,18 @@ public class Atmosphere : MonoBehaviour
         Shader.SetGlobalVector("_SkyShiftB", WindAt(travelled - mapTravel[b]));
         Shader.SetGlobalFloat("_SkyBlend", blend);
         Vector4 w = WindAt(travelled);
-        w.w = coverage;
+        w.w = Cover;
         Shader.SetGlobalVector("_CloudWind", w);
+        Shader.SetGlobalFloat("_CloudEvolve", evolve);
     }
 
     void BeginMap(int index)
     {
         mapTravel[index] = travelled;
         Vector4 w = WindAt(travelled);
-        w.w = coverage;
+        w.w = Cover;
         cloud.SetVector("_Wind", w);
+        cloud.SetFloat("_CloudEvolve", evolve);
         cloud.SetVector("_RealSun", SunDirection);
         cloud.SetVector("_LightDir", LightDirection);
         cloud.SetVector("_LightColor", lightColor);
@@ -258,15 +266,37 @@ public class Atmosphere : MonoBehaviour
         sky.SetVector("_HazeColor", (Vector4)FogColor);
         sky.SetVector("_RidgeColor", avg * 0.22f + bounce * 0.12f);
 
-        if (Mathf.Abs(lampPower - Night) > 0.01f && lamps != null)
+        UpdateLamps();
+    }
+
+    /// Lambalar alev gibi titrer; oyuncuya en yakın olan gerçek gölge düşürür.
+    void UpdateLamps()
+    {
+        if (lamps == null) return;
+        bool on = Night > 0.02f;
+        Light nearest = null;
+        float best = 1e9f, second = 1e9f;
+        for (int i = 0; i < lamps.Length; i++)
         {
-            lampPower = Night;
-            foreach (Light l in lamps)
-            {
-                if (l == null) continue;
-                l.enabled = Night > 0.02f;
-                l.intensity = Night * 3.2f;
-            }
+            Light l = lamps[i];
+            if (l == null) continue;
+            if (l.enabled != on) l.enabled = on;
+            if (!on) continue;
+            float n = Mathf.PerlinNoise(Time.time * 3.1f, i * 7.7f);
+            l.intensity = Night * 3.2f * (0.88f + 0.24f * n);
+            float d = hero != null ? (l.transform.position - hero.position).magnitude : 1e9f;
+            if (d < best) { second = best; best = d; nearest = l; } else if (d < second) second = d;
+        }
+        if (!on) return;
+        for (int i = 0; i < lamps.Length; i++)
+        {
+            Light l = lamps[i];
+            if (l == null) continue;
+            bool shadow = l == nearest && best < l.range * 1.1f && lampShadows;
+            // Sıra başka lambaya geçerken gölge yumuşakça söner
+            if (shadow) l.shadowStrength = 0.9f * Mathf.Clamp01((second - best) / 1.5f) * Mathf.Clamp01((l.range * 1.1f - best) / 2f);
+            LightShadows mode = shadow ? LightShadows.Soft : LightShadows.None;
+            if (l.shadows != mode) l.shadows = mode;
         }
     }
 

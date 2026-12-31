@@ -15,11 +15,13 @@ public class PostEffects : MonoBehaviour
     [Range(0f, 6f)] public float colorBounce = 3.6f;   // yüzeyden yüzeye yansıyan renk
     [Range(0f, 1f)] public float contactShadow = 1f;
     [Range(0f, 1f)] public float reflections = 1f;     // ıslak zeminde ekran yansıması
-    public float volumetric = 0.0105f;                  // hacimsel ışığın yoğunluğu
-    public float fogDensity = 0.0012f;
+    public float volumetric = 0.0048f;                  // hacimsel ışığın yoğunluğu
+    public float fogDensity = 0.00035f;
     public float fogFalloff = 0.05f;
 
     public int Quality { get; private set; }
+    /// Önceki karenin temiz görüntüsü: ışınlar buradan renk alır.
+    public RenderTexture LastFrame { get { return valid ? history : null; } }
 
     Camera cam;
     Material mat;
@@ -73,6 +75,7 @@ public class PostEffects : MonoBehaviour
             float k = Mathf.Min(1f, (Quality == 0 ? 1080f : Quality == 1 ? 864f : 720f) / h);
             Screen.SetResolution(Mathf.RoundToInt(w * k), Mathf.RoundToInt(h * k), true);
         }
+        atmosphere.lampShadows = Quality < 2;
         valid = false;
     }
 
@@ -137,22 +140,23 @@ public class PostEffects : MonoBehaviour
         // Yarım çözünürlük: temas gölgesi + renk sekmesi
         int gd = Quality == 2 ? 3 : 2;
         RenderTexture gi = Temp(w / gd, h / gd, RenderTextureFormat.ARGBHalf);
-        Graphics.Blit(src, gi, mat, 5);
-        Smooth(gi);
+        // Işın izleme açıkken (Ultra/Yüksek) ışık zaten yüzeyde; yalnızca Orta kalitede ekran tabanlı yedek çalışır
+        bool traced = Quality < 2;
+        if (!traced) { Graphics.Blit(src, gi, mat, 5); Smooth(gi); }
         mat.SetTexture("_GI", gi);
-        mat.SetFloat("_GIAmount", colorBounce);
-        mat.SetFloat("_AOAmount", contactShadow);
+        mat.SetFloat("_GIAmount", traced ? 0f : colorBounce);
+        mat.SetFloat("_AOAmount", traced ? 0f : contactShadow);
 
         RenderTexture ssr = Temp(w / gd, h / gd, RenderTextureFormat.ARGBHalf);
-        if (Quality < 2) Graphics.Blit(src, ssr, mat, 9);
+        if (!traced) Graphics.Blit(src, ssr, mat, 9);
         mat.SetTexture("_SSR", ssr);
-        mat.SetFloat("_SSRAmount", Quality < 2 ? reflections : 0f);
+        mat.SetFloat("_SSRAmount", traced ? 0f : reflections);
 
         // Çeyrek çözünürlük: hacimsel ışık
         if (atmosphere.sun.intensity > 0.02f) mat.EnableKeyword("SUN_SHAFTS"); else mat.DisableKeyword("SUN_SHAFTS");
         mat.SetFloat("_VolDensity", volumetric);
         mat.SetVector("_VolColor", (Vector4)atmosphere.VolumeColor);
-        mat.SetVector("_VolAmbient", (Vector4)atmosphere.FogColor * 0.10f);
+        mat.SetVector("_VolAmbient", (Vector4)atmosphere.FogColor * 0.05f);
         int count = 0;
         foreach (Light l in atmosphere.lamps)
         {

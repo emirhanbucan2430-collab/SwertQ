@@ -94,7 +94,7 @@ public static class PlayTest
         cam.targetTexture = rt;
         // Durağan karede TAA otursun; hareketli karede önceki kareden devam et
         if (still) post.Cut();
-        for (int k = 0; k < (still ? (w > 500 ? 8 : 3) : 1); k++) cam.Render();
+        for (int k = 0; k < (still ? (w > 500 ? 22 : 6) : 1); k++) cam.Render();
         cam.targetTexture = null;
         RenderTexture.active = rt;
         Texture2D t = new Texture2D(w, h, TextureFormat.RGB24, false);
