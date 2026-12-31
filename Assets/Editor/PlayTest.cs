@@ -29,7 +29,7 @@ public static class PlayTest
     {
         ParkurBuilder.PreExport();
         // CI'da ekran kartı yok: gökyüzü haritasını küçült
-        UnityEngine.Object.FindFirstObjectByType<Atmosphere>().mapSize = 208;
+        UnityEngine.Object.FindFirstObjectByType<Atmosphere>().mapSize = 120;
         Directory.CreateDirectory(Out);
         log = new StreamWriter(Out + "/log.txt");
         level = JsonUtility.FromJson<Level>(File.ReadAllText("Assets/Level/level.json"));
@@ -118,16 +118,15 @@ public static class PlayTest
         foreach (bool _ in Wait(5)) yield return true;
         // Görüntü: günün saatleri
         air.freeze = true;
-        float[] hours = { 0.29f, 0.42f, 0.725f, 0.95f, 0.36f, 0.36f };
-        Vector4[] spots = { new Vector4(-3f, 0.05f, -9f, 60f), new Vector4(6f, 0.05f, 13f, 318f), new Vector4(-6f, 0.05f, 6f, 262f), new Vector4(-3f, 0.05f, -9f, 25f), new Vector4(8.2f, 0.05f, 10.8f, 62f), new Vector4(21f, 0.05f, 19.5f, 40f) };
+        float[] hours = { 0.40f, 0.40f, 0.40f, 0.725f, 0.95f };
+        Vector4[] spots = { new Vector4(6f, 0.05f, 13f, 318f), new Vector4(13.6f, 0.05f, 12.4f, 235f), new Vector4(20f, 0.05f, 21f, 40f), new Vector4(-6f, 0.05f, 6f, 262f), new Vector4(-3f, 0.05f, -9f, 25f) };
         for (int i = 0; i < hours.Length; i++)
         {
             Place(spots[i], spots[i].w);
-            if (i != 5) air.SetTime(hours[i]);
+            if (i == 0 || hours[i] != hours[i - 1]) air.SetTime(hours[i]);
             foreach (bool _ in Wait(8)) yield return true;
             Shot("saat" + i, 960, 540);
         }
-        air.SetTime(0.36f);
         air.freeze = true;
         Shot("yuz", 640, 640, 14f);
         yield return true;

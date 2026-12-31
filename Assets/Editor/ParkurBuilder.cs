@@ -293,7 +293,7 @@ public static class ParkurBuilder
         string hex;
         switch (key)
         {
-            case "ground": hex = "#A7A39A"; break;
+            case "ground": hex = "#8F8A80"; break;
             case "wall": hex = "#8E8A84"; break;
             case "rock": hex = "#9A8C86"; break;
             case "green": hex = "#4DAA72"; break;
@@ -317,7 +317,7 @@ public static class ParkurBuilder
         string set = stone ? "Zemin" : rock ? "Kaya" : "Panel";
         m.SetTexture("_MainTex", Tex("Assets/Textures/" + set + "_M.png"));
         m.SetTexture("_BumpMap", Tex("Assets/Textures/" + set + "_N.png"));
-        m.SetFloat("_Depth", stone ? 0.055f : rock ? 0.11f : 0.04f);
+        m.SetFloat("_Depth", stone ? 0.045f : rock ? 0.10f : 0.04f);
         m.SetFloat("_Neon", stone || rock ? 0f : 1f);
         m.SetFloat("_Wet", stone ? 0.85f : key == "grey" ? 0.4f : 0f);
         return m;

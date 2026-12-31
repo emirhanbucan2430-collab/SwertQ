@@ -9,7 +9,7 @@ public class PostEffects : MonoBehaviour
     public Transform hero;
     [Range(0f, 1f)] public float motionBlur = 0.55f;
     [Range(0f, 1f)] public float bloom = 0.26f;
-    [Range(0f, 3f)] public float colorBounce = 1.5f;   // yüzeyden yüzeye yansıyan renk
+    [Range(0f, 3f)] public float colorBounce = 2.3f;   // yüzeyden yüzeye yansıyan renk
     [Range(0f, 1f)] public float contactShadow = 0.92f;
     public float fogDensity = 0.0019f;
     public float fogFalloff = 0.05f;

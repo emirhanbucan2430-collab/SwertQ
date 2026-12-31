@@ -40,7 +40,7 @@ Shader "SwertQ/Arena"
 
             if (near > 0.01)
             {
-                int n = (int)clamp(lerp(_ParallaxSteps, _ParallaxSteps * 0.4, V.z), 4, 24);
+                int n = (int)clamp(lerp(_ParallaxSteps * 1.2, _ParallaxSteps * 0.6, V.z), 5, 24);
                 float st = 1.0 / n, layer = 1, ph = 1;
                 float2 p = uv;
                 h = tex2Dgrad(_MainTex, p, dx, dy).a;
@@ -75,9 +75,10 @@ Shader "SwertQ/Arena"
                 float3 L = float3(dot(Lw, T), dot(Lw, B), dot(Lw, G));
                 if (L.z > 0.02)
                 {
-                    float2 ls = L.xy / max(L.z, 0.15) * scale; float occ = 0, h0 = m.a;
-                    [unroll] for (int k = 1; k <= 6; k++) { float f = k / 6.0 * (1 - h0); occ = max(occ, (tex2Dgrad(_MainTex, uv + ls * f, dx, dy).a - h0 - f) * (1.25 - k / 8.0)); }
-                    sun *= 1 - saturate(occ * 7) * near;
+                    float2 ls = L.xy / max(L.z, 0.22) * scale, bx = dx * 2.5, by = dy * 2.5;   // gölge için yumuşak yükseklik
+                    float occ = 0, h0 = tex2Dgrad(_MainTex, uv, bx, by).a;
+                    [unroll] for (int k = 1; k <= 6; k++) { float f = k / 6.0 * (1 - h0); occ = max(occ, (tex2Dgrad(_MainTex, uv + ls * f, bx, by).a - h0 - f - 0.05) * (1.2 - k / 9.0)); }
+                    sun *= 1 - smoothstep(0, 0.42, occ) * 0.88 * near;
                 }
             }
             #endif
@@ -92,10 +93,11 @@ Shader "SwertQ/Arena"
 
             // Su birikintisi: alçak yerlerde, yalnızca yukarı bakan yüzeyde
             float wet = _Wet * smoothstep(0.62, 0.80, mac * 0.72 + mac2 * 0.28) * saturate(G.y * 4 - 3);
-            float pool = wet * smoothstep(0.95, 0.72, m.a - 0.12 * wet);
+            float low = tex2Dlod(_MainTex, float4(uv, 0, 4.5)).a;
+            float pool = smoothstep(0.35, 0.75, wet + 0.55 * (0.72 - low));
             alb *= 1 - 0.5 * wet;
             gloss = lerp(gloss, 0.72, wet * 0.8); gloss = lerp(gloss, 0.965, pool);
-            N = normalize(lerp(N, float3(0, 0, 1), pool * 0.96));
+            N = normalize(lerp(N, float3(0, 0, 1), saturate(wet * 0.6 + pool)));
 
             o.Albedo = alb;
             o.Normal = N;

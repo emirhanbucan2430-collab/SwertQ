@@ -250,7 +250,7 @@ public class Atmosphere : MonoBehaviour
 
         Shader.SetGlobalFloat("_Glow", Mathf.Lerp(0f, 2.2f, Night));
         Shader.SetGlobalVector("_RimColor", (avg * 0.55f + direct * 0.1f) * Mathf.Lerp(0.8f, 1.7f, Night));
-        Shader.SetGlobalFloat("_Exposure", Mathf.Lerp(0.95f, 1.55f, Night));
+        Shader.SetGlobalFloat("_Exposure", Mathf.Lerp(0.80f, 1.5f, Night));
         sky.SetFloat("_Night", Night);
         sky.SetVector("_DiscDir", moon ? md : s);
         sky.SetVector("_DiscColor", moon ? new Vector3(1.5f, 1.7f, 2f) * moonUp : direct * 14f);
