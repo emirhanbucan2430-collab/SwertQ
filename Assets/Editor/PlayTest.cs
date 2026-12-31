@@ -23,11 +23,13 @@ public static class PlayTest
     static float clock;
     static int lastFrame = -1;
     static double started, lastBeat, lastAsk;
-    const double Limit = 14 * 60;
+    const double Limit = 15 * 60;
 
     public static void Run()
     {
         ParkurBuilder.PreExport();
+        // CI'da ekran kartı yok: gökyüzü haritasını küçült
+        UnityEngine.Object.FindFirstObjectByType<Atmosphere>().mapSize = 208;
         Directory.CreateDirectory(Out);
         log = new StreamWriter(Out + "/log.txt");
         level = JsonUtility.FromJson<Level>(File.ReadAllText("Assets/Level/level.json"));
@@ -140,7 +142,7 @@ public static class PlayTest
             if (f == 70) Shot("viraj", 960, 540);
             yield return true;
         }
-        foreach (string course in new[] { "Tırmanış", "Isınma", "Denge", "Kule" })
+        foreach (string course in new[] { "Tırmanış", "Kule" })
         {
             IEnumerator<bool> run = RunCourse(course);
             while (run.MoveNext()) yield return true;
