@@ -232,7 +232,7 @@ public class Atmosphere : MonoBehaviour
         Vector3 avg = zenith * 0.35f + mid * 0.4f + (horizon + toSun * 0.35f) * 0.2f;
         // Bulutlar ışığı dağıtıp beyazlatır
         avg = Vector3.Lerp(avg, direct * 0.17f + avg * 0.5f, 0.35f);
-        avg += new Vector3(0.028f, 0.04f, 0.075f) * Night;
+        avg += new Vector3(0.042f, 0.058f, 0.1f) * Night;
         // Güneş vuran zeminden seken sıcak ışık
         Vector3 bounce = Vector3.Scale(new Vector3(0.34f, 0.32f, 0.29f), direct * (Mathf.Max(0f, LightDirection.y) * 0.8f) + avg);
 

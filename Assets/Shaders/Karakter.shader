@@ -25,11 +25,12 @@ Shader "SwertQ/Karakter"
             // Uzakta normal zayıflar: kumaşta kum gibi titreme olmaz
             o.Normal = UnpackScaleNormal(tex2D(_BumpMap, IN.uv_MainTex), lerp(1.1, 0.35, saturate((dist - 2.5) / 6)));
             o.Metallic = mg.r;
-            o.Smoothness = mg.a * lerp(0.8, 0.5, saturate((dist - 2) / 6));
+            o.Smoothness = mg.a * lerp(0.68, 0.42, saturate((dist - 2) / 6));
             float3 G = WorldNormalVector(IN, float3(0, 0, 1));
             float rim = pow(1 - saturate(dot(normalize(IN.viewDir), float3(0, 0, 1))), 4);
             o.Emission = _RimColor * rim * saturate(G.y * 0.5 + 0.55);
-            o.Occlusion = 1;
+            // Koyu saç ve kumaşta gökyüzü pırıltısını kıs
+            o.Occlusion = lerp(0.62, 1, saturate(dot(c, 0.6)));
             o.Alpha = 1;
             o.Sun = cloudShadow(IN.worldPos, _WorldSpaceLightPos0.xyz);
             o.WorldPos = IN.worldPos;

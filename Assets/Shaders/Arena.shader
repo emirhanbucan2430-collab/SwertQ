@@ -30,7 +30,11 @@ Shader "SwertQ/Arena"
 
         void surf(Input IN, inout SurfaceOutputSwertQ o)
         {
-            float2 uv = IN.uv_MainTex, dx = ddx(uv), dy = ddy(uv);
+            float2 uv = IN.uv_MainTex;
+            // Doku seviyesi elle: parallax kenarlarında titreme ve noktalanma olmaz
+            float2 dx = ddx(uv) * 1024, dy = ddy(uv) * 1024;
+            float la = dot(dx, dx), lb = dot(dy, dy);
+            float lod = max(0, 0.5 * log2(max(1e-6, lerp(min(la, lb), max(la, lb), 0.45))) + 0.35);
             float3 V = normalize(IN.viewDir);
             float dist = distance(IN.worldPos, _WorldSpaceCameraPos);
             float near = saturate((17 - dist) / 7);
@@ -43,20 +47,20 @@ Shader "SwertQ/Arena"
                 int n = (int)clamp(lerp(_ParallaxSteps * 1.2, _ParallaxSteps * 0.6, V.z), 5, 24);
                 float st = 1.0 / n, layer = 1, ph = 1;
                 float2 p = uv;
-                h = tex2Dgrad(_MainTex, p, dx, dy).a;
+                h = tex2Dlod(_MainTex, float4(p, 0, lod)).a;
                 [loop] for (int i = 0; i < 24; i++)
                 {
                     if (i >= n || h >= layer) break;
                     ph = h; layer -= st; p -= span * st;
-                    h = tex2Dgrad(_MainTex, p, dx, dy).a;
+                    h = tex2Dlod(_MainTex, float4(p, 0, lod)).a;
                 }
                 float a = h - layer, b = (layer + st) - ph;
                 p += span * st * saturate(a / max(a + b, 1e-4));
                 uv = p;
             }
 
-            fixed4 m = tex2Dgrad(_MainTex, uv, dx, dy);
-            float3 N = UnpackNormal(tex2Dgrad(_BumpMap, uv, dx, dy));
+            fixed4 m = tex2Dlod(_MainTex, float4(uv, 0, lod));
+            float3 N = UnpackNormal(tex2Dlod(_BumpMap, float4(uv, 0, lod)));
             float3 T = WorldNormalVector(IN, float3(1, 0, 0)), B = WorldNormalVector(IN, float3(0, 1, 0)), G = WorldNormalVector(IN, float3(0, 0, 1));
 
             // Kenar pahı ve aşınma
@@ -75,9 +79,10 @@ Shader "SwertQ/Arena"
                 float3 L = float3(dot(Lw, T), dot(Lw, B), dot(Lw, G));
                 if (L.z > 0.02)
                 {
-                    float2 ls = L.xy / max(L.z, 0.22) * scale, bx = dx * 2.5, by = dy * 2.5;   // gölge için yumuşak yükseklik
-                    float occ = 0, h0 = tex2Dgrad(_MainTex, uv, bx, by).a;
-                    [unroll] for (int k = 1; k <= 6; k++) { float f = k / 6.0 * (1 - h0); occ = max(occ, (tex2Dgrad(_MainTex, uv + ls * f, bx, by).a - h0 - f - 0.05) * (1.2 - k / 9.0)); }
+                    float2 ls = L.xy / max(L.z, 0.22) * scale;
+                    float soft = lod + 1.3;      // gölge için yumuşak yükseklik
+                    float occ = 0, h0 = tex2Dlod(_MainTex, float4(uv, 0, soft)).a;
+                    [unroll] for (int k = 1; k <= 6; k++) { float f = k / 6.0 * (1 - h0); occ = max(occ, (tex2Dlod(_MainTex, float4(uv + ls * f, 0, soft)).a - h0 - f - 0.05) * (1.2 - k / 9.0)); }
                     sun *= 1 - smoothstep(0, 0.42, occ) * 0.88 * near;
                 }
             }
@@ -93,7 +98,7 @@ Shader "SwertQ/Arena"
 
             // Su birikintisi: alçak yerlerde, yalnızca yukarı bakan yüzeyde
             float wet = _Wet * smoothstep(0.62, 0.80, mac * 0.72 + mac2 * 0.28) * saturate(G.y * 4 - 3);
-            float low = tex2Dlod(_MainTex, float4(uv, 0, 4.5)).a;
+            float low = tex2Dlod(_MainTex, float4(uv, 0, max(lod, 4.5))).a;
             float pool = smoothstep(0.35, 0.75, wet + 0.55 * (0.72 - low));
             alb *= 1 - 0.5 * wet;
             gloss = lerp(gloss, 0.72, wet * 0.8); gloss = lerp(gloss, 0.965, pool);
