@@ -340,7 +340,7 @@ public static class ParkurBuilder
         m.SetTexture("_MainTex", Tex("Assets/Textures/" + set + "_M.png"));
         m.SetTexture("_BumpMap", Tex("Assets/Textures/" + set + "_N.png"));
         m.SetFloat("_Depth", stone ? 0.07f : rock ? 0.13f : 0.05f);
-        m.SetFloat("_Moss", stone ? 0.62f : rock ? 0.7f : 0.12f);
+        m.SetFloat("_Moss", stone ? 0.36f : rock ? 0.55f : 0.08f);
         m.SetFloat("_Neon", stone || rock ? 0f : 1f);
         m.SetFloat("_Wet", stone ? 0.85f : key == "grey" ? 0.4f : 0f);
         return m;
@@ -404,6 +404,7 @@ public static class ParkurBuilder
             pl.range = 12f;
             pl.color = p.type == "Finish" ? CourseColor("finish") : CourseColor(ColorKey(level, p.course));
             pl.shadows = LightShadows.None;
+            pl.renderMode = LightRenderMode.ForcePixel;   // karo sınırında ışık kesilmesin
             pl.enabled = false;
             lamps.Add(pl);
         }
@@ -648,6 +649,7 @@ public static class ParkurBuilder
                 l.range = 10f;
                 l.color = new Color(1f, 0.55f, 0.22f);
                 l.shadows = LightShadows.None;
+                l.renderMode = LightRenderMode.ForcePixel;
                 l.enabled = false;
                 lamps.Add(l);
             }

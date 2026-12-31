@@ -15,8 +15,8 @@ public class PostEffects : MonoBehaviour
     [Range(0f, 6f)] public float colorBounce = 3.6f;   // yüzeyden yüzeye yansıyan renk
     [Range(0f, 1f)] public float contactShadow = 1f;
     [Range(0f, 1f)] public float reflections = 1f;     // ıslak zeminde ekran yansıması
-    public float volumetric = 0.020f;                  // hacimsel ışığın yoğunluğu
-    public float fogDensity = 0.0022f;
+    public float volumetric = 0.0105f;                  // hacimsel ışığın yoğunluğu
+    public float fogDensity = 0.0012f;
     public float fogFalloff = 0.05f;
 
     public int Quality { get; private set; }
@@ -152,7 +152,7 @@ public class PostEffects : MonoBehaviour
         if (atmosphere.sun.intensity > 0.02f) mat.EnableKeyword("SUN_SHAFTS"); else mat.DisableKeyword("SUN_SHAFTS");
         mat.SetFloat("_VolDensity", volumetric);
         mat.SetVector("_VolColor", (Vector4)atmosphere.VolumeColor);
-        mat.SetVector("_VolAmbient", (Vector4)atmosphere.FogColor * 0.30f);
+        mat.SetVector("_VolAmbient", (Vector4)atmosphere.FogColor * 0.10f);
         int count = 0;
         foreach (Light l in atmosphere.lamps)
         {

@@ -21,7 +21,7 @@ Shader "SwertQ/Karakter"
             fixed3 c = tex2D(_MainTex, IN.uv_MainTex).rgb;
             fixed4 mg = tex2D(_MetallicGlossMap, IN.uv_MainTex);
             float dist = distance(IN.worldPos, _WorldSpaceCameraPos);
-            o.Albedo = c * 1.15 + 0.014;
+            o.Albedo = c * 1.55 + 0.022;
             // Uzakta normal zayıflar: kumaşta kum gibi titreme olmaz
             o.Normal = UnpackScaleNormal(tex2D(_BumpMap, IN.uv_MainTex), lerp(1.1, 0.35, saturate((dist - 2.5) / 6)));
             o.Metallic = mg.r;

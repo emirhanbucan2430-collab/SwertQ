@@ -247,11 +247,11 @@ public class Atmosphere : MonoBehaviour
         FogColor = ToColor(horizon * 0.92f);
         FogSun = ToColor(Vector3.Max(Vector3.zero, toSun - horizon) * 0.8f);
         // Alçak güneşte huzmeler belirginleşir
-        VolumeColor = ToColor(direct * (moon ? 0.9f : Mathf.Lerp(1.15f, 0.42f, Mathf.InverseLerp(0.1f, 0.6f, h))));
+        VolumeColor = ToColor(direct * (moon ? 0.9f : Mathf.Lerp(1.0f, 0.62f, Mathf.InverseLerp(0.1f, 0.6f, h))));
 
         Shader.SetGlobalFloat("_Glow", Mathf.Lerp(0.35f, 3.4f, Night));
-        Shader.SetGlobalVector("_RimColor", (avg * 0.55f + direct * 0.1f) * Mathf.Lerp(0.8f, 1.7f, Night));
-        Shader.SetGlobalFloat("_Exposure", Mathf.Lerp(0.78f, 1.45f, Night));
+        Shader.SetGlobalVector("_RimColor", (avg * 0.55f + direct * 0.1f) * Mathf.Lerp(1.3f, 2.4f, Night));
+        Shader.SetGlobalFloat("_Exposure", Mathf.Lerp(0.66f, 1.4f, Night));
         sky.SetFloat("_Night", Night);
         sky.SetVector("_DiscDir", moon ? md : s);
         sky.SetVector("_DiscColor", moon ? new Vector3(1.5f, 1.7f, 2f) * moonUp : direct * 14f);

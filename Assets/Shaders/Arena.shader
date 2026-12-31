@@ -104,7 +104,7 @@ Shader "SwertQ/Arena"
             // Yosun: derzlerde ve taşların üst yüzünde
             float mossN = tex3Dlod(_Noise, float4(IN.worldPos / 2.1 + 0.6, 0)).r;
             float moss = _Moss * smoothstep(0.42, 0.72, (1 - mac) * 0.55 + mossN * 0.3 + (1 - m.a) * 0.38 + G.y * 0.12 - 0.1) * saturate(G.y * 0.8 + 0.45);
-            alb = lerp(alb, float3(0.13, 0.19, 0.045) * (0.45 + 1.1 * mossN) * (0.7 + 0.6 * m.r), moss * 0.92);
+            alb = lerp(alb, float3(0.095, 0.125, 0.035) * (0.45 + 1.1 * mossN) * (0.7 + 0.6 * m.r), moss * 0.92);
             gloss = lerp(gloss, 0.12, moss);
             alb *= 1 - 0.5 * wet;
             gloss = lerp(gloss, 0.72, wet * 0.8); gloss = lerp(gloss, 0.965, pool);
