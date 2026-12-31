@@ -75,7 +75,14 @@ public static class ParkurBuilder
         Directory.CreateDirectory(GeneratedDir);
         AssetDatabase.Refresh();
 
-        foreach (string set in new[] { "Zemin", "Panel", "Kaya" })
+        ImportTexture("Assets/Textures/Yaprak.png", TextureImporterType.Default, true, 512);
+        AssetImporter leaf = AssetImporter.GetAtPath("Assets/Textures/Yaprak.png");
+        ((TextureImporter)leaf).alphaIsTransparency = true;
+        ((TextureImporter)leaf).mipMapsPreserveCoverage = true;
+        ((TextureImporter)leaf).alphaTestReferenceValue = 0.4f;
+        leaf.SaveAndReimport();
+        ImportNature();
+        foreach (string set in new[] { "Zemin", "Panel", "Kaya", "Tas", "Kabuk" })
         {
             ImportTexture("Assets/Textures/" + set + "_M.png", TextureImporterType.Default, false, 1024);
             ImportTexture("Assets/Textures/" + set + "_N.png", TextureImporterType.NormalMap, false, 1024);
@@ -93,6 +100,7 @@ public static class ParkurBuilder
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         Atmosphere air = BuildLighting(level);
         BuildLevel(level);
+        BuildNature(level, air);
         PlayerMotor player = BuildPlayer(level);
         BuildCamera(player, air);
         BuildInterface(player);
@@ -236,6 +244,20 @@ public static class ParkurBuilder
         ti.SaveAndReimport();
     }
 
+    const string NaturePath = "Assets/Models/Doga.fbx";
+
+    static void ImportNature()
+    {
+        ModelImporter mi = AssetImporter.GetAtPath(NaturePath) as ModelImporter;
+        if (mi == null) { Problem("Model bulunamadı: " + NaturePath); return; }
+        mi.materialImportMode = ModelImporterMaterialImportMode.None;
+        mi.importAnimation = false;
+        mi.animationType = ModelImporterAnimationType.None;
+        mi.isReadable = true;
+        mi.importTangents = ModelImporterTangents.CalculateMikk;
+        mi.SaveAndReimport();
+    }
+
     static void ImportModel()
     {
         ModelImporter mi = AssetImporter.GetAtPath(ModelPath) as ModelImporter;
@@ -317,7 +339,8 @@ public static class ParkurBuilder
         string set = stone ? "Zemin" : rock ? "Kaya" : "Panel";
         m.SetTexture("_MainTex", Tex("Assets/Textures/" + set + "_M.png"));
         m.SetTexture("_BumpMap", Tex("Assets/Textures/" + set + "_N.png"));
-        m.SetFloat("_Depth", stone ? 0.045f : rock ? 0.10f : 0.04f);
+        m.SetFloat("_Depth", stone ? 0.07f : rock ? 0.13f : 0.05f);
+        m.SetFloat("_Moss", stone ? 0.62f : rock ? 0.7f : 0.12f);
         m.SetFloat("_Neon", stone || rock ? 0f : 1f);
         m.SetFloat("_Wet", stone ? 0.85f : key == "grey" ? 0.4f : 0f);
         return m;
@@ -378,7 +401,7 @@ public static class ParkurBuilder
             lamp.transform.position = p.pos + Vector3.up * 2.9f;
             Light pl = lamp.AddComponent<Light>();
             pl.type = LightType.Point;
-            pl.range = 11f;
+            pl.range = 12f;
             pl.color = p.type == "Finish" ? CourseColor("finish") : CourseColor(ColorKey(level, p.course));
             pl.shadows = LightShadows.None;
             pl.enabled = false;
@@ -427,8 +450,12 @@ public static class ParkurBuilder
             go.transform.SetParent(parent, false);
             go.transform.position = it.pos;
             go.transform.rotation = Quaternion.Euler(it.rot);
-            go.AddComponent<MeshFilter>().sharedMesh = BoxMesh(it.size);
-            go.AddComponent<MeshRenderer>().sharedMaterial = mat;
+            if (it.mat == "ground") GroundTiles(go.transform, it.size, mat);
+            else
+            {
+                go.AddComponent<MeshFilter>().sharedMesh = BoxMesh(it.size);
+                go.AddComponent<MeshRenderer>().sharedMaterial = mat;
+            }
             if (!it.ghost) go.AddComponent<BoxCollider>().size = it.size;
             if (it.climb) go.AddComponent<ClimbWall>();
 
@@ -487,6 +514,221 @@ public static class ParkurBuilder
                 t.transform.localRotation = Quaternion.Euler(0f, side * 180f, 0f);
             }
         }
+    }
+
+    /// Zemin karolara bölünür: her karo kendine en yakın lambaları alır, görünmeyen karo çizilmez.
+    static void GroundTiles(Transform parent, Vector3 size, Material mat)
+    {
+        const float T = 8f;                 // 2 m'lik dokunun katı: ek yeri görünmez
+        Mesh mesh = new Mesh { name = "Zemin karosu" };
+        Vector3[] v = { new Vector3(0, 0, 0), new Vector3(0, 0, T), new Vector3(T, 0, T), new Vector3(T, 0, 0) };
+        mesh.vertices = v;
+        mesh.normals = Enumerable.Repeat(Vector3.up, 4).ToArray();
+        mesh.uv = v.Select(p => new Vector2(p.x, p.z) * 0.5f).ToArray();
+        mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
+        mesh.RecalculateTangents();
+        mesh.RecalculateBounds();
+        for (float x = -size.x / 2; x < size.x / 2 - 0.1f; x += T)
+            for (float z = -size.z / 2; z < size.z / 2 - 0.1f; z += T)
+            {
+                GameObject g = new GameObject("Karo");
+                g.transform.SetParent(parent, false);
+                g.transform.localPosition = new Vector3(x, size.y / 2, z);
+                g.AddComponent<MeshFilter>().sharedMesh = mesh;
+                g.AddComponent<MeshRenderer>().sharedMaterial = mat;
+            }
+    }
+
+    // ---------- Doğa ve kalıntılar ----------
+    static Material StoneMaterial(string name, string set, Color color, float depth, float moss)
+    {
+        Material m = NewMaterial("Mat_" + name, "SwertQ/Arena");
+        m.SetColor("_Color", color);
+        m.SetTexture("_MainTex", Tex("Assets/Textures/" + set + "_M.png"));
+        m.SetTexture("_BumpMap", Tex("Assets/Textures/" + set + "_N.png"));
+        m.SetFloat("_Depth", depth);
+        m.SetFloat("_Neon", 0f);
+        m.SetFloat("_Wet", 0f);
+        m.SetFloat("_Moss", moss);
+        return m;
+    }
+
+    static void BuildNature(Level level, Atmosphere air)
+    {
+        GameObject kit = AssetDatabase.LoadAssetAtPath<GameObject>(NaturePath);
+        if (kit == null) { Problem("Model bulunamadı: " + NaturePath); return; }
+        System.Random rnd = new System.Random(11);
+        Func<float, float, float> R = (a, b) => a + (float)rnd.NextDouble() * (b - a);
+        Transform root = new GameObject("Doğa").transform;
+
+        Material stone = StoneMaterial("Tas", "Tas", new Color(0.66f, 0.62f, 0.56f), 0.05f, 0.85f);
+        Material marble = StoneMaterial("Mermer", "Tas", new Color(0.86f, 0.81f, 0.72f), 0.03f, 0.55f);
+        Material bark = StoneMaterial("Kabuk", "Kabuk", new Color(0.55f, 0.42f, 0.31f), 0.05f, 0.5f);
+        Material iron = StoneMaterial("Demir", "Tas", new Color(0.16f, 0.16f, 0.17f), 0f, 0f);
+        Material glass = NewMaterial("Mat_FenerCam", "SwertQ/Isik");
+        glass.SetColor("_Color", new Color(1f, 0.58f, 0.22f));
+        Material leaves = NewMaterial("Mat_Yaprak", "SwertQ/Yaprak");
+        leaves.SetTexture("_MainTex", Tex("Assets/Textures/Yaprak.png"));
+        leaves.SetColor("_Color", new Color(1.15f, 1.15f, 0.8f));
+        leaves.SetColor("_Tip", new Color(1.7f, 1.45f, 0.7f));
+        leaves.SetFloat("_Wind", 0.09f);
+        Material grass = NewMaterial("Mat_Cimen", "SwertQ/Yaprak");
+        grass.SetColor("_Color", new Color(0.05f, 0.085f, 0.02f));
+        grass.SetColor("_Tip", new Color(0.34f, 0.44f, 0.12f));
+        grass.SetFloat("_Wind", 0.10f);
+        grass.SetFloat("_Grass", 1f);
+        grass.SetFloat("_Cutoff", 0.1f);
+
+        // Parkurların üstüne ve koşu hatlarına bir şey koyma
+        Func<Vector3, float, bool> free = (p, r) =>
+        {
+            if (p.magnitude < 6f + r || Mathf.Abs(p.x) > 55f - r * 0.4f || Mathf.Abs(p.z) > 55f - r * 0.4f) return false;
+            foreach (float yaw in new[] { 0f, 45f, 90f, 180f, 270f })
+            {
+                Vector3 d = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+                float along = Vector3.Dot(p, d);
+                if (along > 0f && along < 47f && (p - d * along).magnitude < 3.2f + r) return false;
+            }
+            foreach (Item it in level.items)
+            {
+                if (it.mat == "ground") continue;
+                for (int k = 0; k < (it.period > 0f ? 5 : 1); k++)
+                {
+                    Vector3 q = Quaternion.Inverse(Quaternion.Euler(0f, it.rot.y, 0f)) * (p - it.pos - it.travel * (k / 4f));
+                    float dx = Mathf.Max(0f, Mathf.Abs(q.x) - it.size.x / 2), dz = Mathf.Max(0f, Mathf.Abs(q.z) - it.size.z / 2);
+                    if (dx * dx + dz * dz < (r + 1.3f) * (r + 1.3f) && !it.name.Contains("Duvar")) return false;
+                }
+            }
+            return true;
+        };
+
+        List<Vector4> placed = new List<Vector4>();
+        Func<string, Vector3, float, float, Material, bool, GameObject> put = (name, pos, yaw, scale, mat, solid) =>
+        {
+            Transform src = kit.transform.Find(name);
+            if (src == null) { Problem("Model parçası bulunamadı: " + name); return null; }
+            GameObject holder = new GameObject(name);
+            holder.transform.SetParent(root, false);
+            holder.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
+            holder.transform.localScale = Vector3.one * scale;
+            GameObject g = new GameObject("Model");
+            g.transform.SetParent(holder.transform, false);
+            g.transform.localRotation = src.localRotation;
+            g.transform.localScale = src.localScale;
+            Mesh mesh = src.GetComponent<MeshFilter>().sharedMesh;
+            g.AddComponent<MeshFilter>().sharedMesh = mesh;
+            g.AddComponent<MeshRenderer>().sharedMaterial = mat;
+            if (solid) g.AddComponent<MeshCollider>().sharedMesh = mesh;
+            GameObjectUtility.SetStaticEditorFlags(g, StaticEditorFlags.BatchingStatic);
+            return holder;
+        };
+        Action<Vector3, float> mark = (p, r) => placed.Add(new Vector4(p.x, p.y, p.z, r));
+        Func<Vector3, float, bool> open = (p, r) => free(p, r) && placed.All(q => (new Vector3(q.x, 0f, q.z) - new Vector3(p.x, 0f, p.z)).magnitude > r + q.w);
+        Func<float, float, Vector3> polar = (angle, radius) => Quaternion.Euler(0f, angle, 0f) * Vector3.forward * radius;
+
+        // Tapınak kalıntısı: merkezin çevresinde sütunlar ve fenerler
+        List<Light> lamps = new List<Light>(air.lamps);
+        for (int i = 0; i < 8; i++)
+        {
+            float a = 22.5f + 45f * i;
+            Vector3 p = polar(a, 13.5f);
+            if (open(p, 0.7f)) { put(i % 3 == 1 ? "SutunKirik" : "Sutun", p, R(0, 360), 1f, marble, true); mark(p, 0.9f); }
+            p = polar(a, 20f);
+            if (open(p, 0.4f))
+            {
+                float yaw = R(0, 360);
+                put("Fener", p, yaw, 1f, iron, true);
+                put("FenerCam", p, yaw, 1f, glass, false);
+                mark(p, 0.5f);
+                GameObject lamp = new GameObject("Fener ışığı");
+                lamp.transform.SetParent(root, false);
+                lamp.transform.position = p + Vector3.up * 3.0f;
+                Light l = lamp.AddComponent<Light>();
+                l.type = LightType.Point;
+                l.range = 10f;
+                l.color = new Color(1f, 0.55f, 0.22f);
+                l.shadows = LightShadows.None;
+                l.enabled = false;
+                lamps.Add(l);
+            }
+            p = polar(a, 28f);
+            if (i % 2 == 0 && open(p, 2.4f)) { put("Kemer", p, a, 1.15f, marble, true); mark(p, 2.6f); }
+            else if (open(p, 1f)) { put("Sutun", p, 0f, 1.1f, marble, true); mark(p, 1f); }
+        }
+        air.lamps = lamps.ToArray();
+
+        // Ağaçlar: duvar boyunca ve içeride seyrek
+        List<Vector3> trees = new List<Vector3>();
+        for (float t = -48f; t <= 48f; t += 10.5f)
+            foreach (int side in new[] { 0, 1, 2, 3 })
+                trees.Add(Quaternion.Euler(0f, side * 90f, 0f) * new Vector3(t + R(-2.5f, 2.5f), 0f, R(47.5f, 51.5f)));
+        for (int i = 0; i < 22; i++) trees.Add(polar(R(0, 360), R(22f, 44f)));
+        foreach (Vector3 p in trees)
+        {
+            if (!open(p, 1.6f)) continue;
+            string kind = rnd.Next(2) == 0 ? "Agac1" : "Agac2";
+            float yaw = R(0, 360), scale = R(0.95f, 1.5f);
+            put(kind + "Govde", p, yaw, scale, bark, true);
+            put(kind + "Yaprak", p, yaw, scale, leaves, false);
+            mark(p, 1.6f);
+        }
+        // Kayalar ve moloz
+        for (int i = 0; i < 130 && placed.Count < 110; i++)
+        {
+            Vector3 p = i % 3 == 0 ? polar(R(0, 360), R(15f, 34f)) : new Vector3(R(-53f, 53f), 0f, R(-53f, 53f));
+            string kind = new[] { "Kaya1", "Kaya2", "Kaya3", "Moloz", "Kaya2" }[rnd.Next(5)];
+            float scale = R(0.65f, 1.25f), r = (kind == "Kaya3" ? 2.1f : 1.4f) * scale;
+            if (!open(p, r)) continue;
+            put(kind, p, R(0, 360), scale, stone, true);
+            mark(p, r);
+        }
+
+        // Çimen: nesnelerin dibinde, duvar kenarında ve öbek öbek
+        List<Vector3> tufts = new List<Vector3>();
+        foreach (Vector4 q in placed)
+            for (int k = 0; k < 20; k++) tufts.Add(new Vector3(q.x, 0f, q.z) + polar(R(0, 360), q.w * R(0.55f, 1.35f) + 0.12f));
+        for (int k = 0; k < 9000; k++)
+        {
+            Vector3 p = new Vector3(R(-55.5f, 55.5f), 0f, R(-55.5f, 55.5f));
+            float edge = Mathf.InverseLerp(47f, 55f, Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.z)));
+            float patch = Mathf.PerlinNoise(p.x * 0.13f + 40f, p.z * 0.13f + 11f) * 0.7f + Mathf.PerlinNoise(p.x * 0.5f, p.z * 0.5f) * 0.3f;
+            if (patch + edge * 0.45f > 0.66f) tufts.Add(p);
+        }
+        Dictionary<int, List<CombineInstance>> chunks = new Dictionary<int, List<CombineInstance>>();
+        Transform[] kinds = { kit.transform.Find("Ot1"), kit.transform.Find("Ot2") };
+        foreach (Vector3 p in tufts)
+        {
+            if (Mathf.Abs(p.x) > 55.8f || Mathf.Abs(p.z) > 55.8f || p.magnitude < 4f) continue;
+            bool blocked = false;
+            foreach (Item it in level.items)
+            {
+                if (it.mat == "ground" || it.pos.y - it.size.y / 2 > 0.6f) continue;
+                Vector3 q = Quaternion.Inverse(Quaternion.Euler(it.rot)) * (p - new Vector3(it.pos.x, 0f, it.pos.z));
+                if (Mathf.Abs(q.x) < it.size.x / 2 + 0.05f && Mathf.Abs(q.z) < it.size.z / 2 + 0.05f) { blocked = true; break; }
+            }
+            if (blocked) continue;
+            Transform src = kinds[rnd.Next(3) == 0 ? 1 : 0];
+            int key = Mathf.FloorToInt((p.x + 56f) / 14f) * 100 + Mathf.FloorToInt((p.z + 56f) / 14f);
+            if (!chunks.ContainsKey(key)) chunks[key] = new List<CombineInstance>();
+            chunks[key].Add(new CombineInstance
+            {
+                mesh = src.GetComponent<MeshFilter>().sharedMesh,
+                transform = Matrix4x4.TRS(p, Quaternion.Euler(0f, R(0, 360), 0f), Vector3.one * R(0.7f, 1.35f)) * Matrix4x4.TRS(Vector3.zero, src.localRotation, src.localScale)
+            });
+        }
+        foreach (KeyValuePair<int, List<CombineInstance>> c in chunks)
+        {
+            Mesh m = new Mesh { name = "Çimen", indexFormat = IndexFormat.UInt32 };
+            m.CombineMeshes(c.Value.ToArray(), true, true);
+            GameObject g = new GameObject("Çimen " + c.Key);
+            g.transform.SetParent(root, false);
+            g.layer = 1;
+            g.AddComponent<MeshFilter>().sharedMesh = m;
+            MeshRenderer mr = g.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = grass;
+            mr.shadowCastingMode = ShadowCastingMode.Off;
+        }
+        Debug.Log("Doğa: " + placed.Count + " nesne, " + chunks.Sum(c => c.Value.Count) + " çimen öbeği");
     }
 
     /// Doku ölçeği her kutuda aynı kalsın diye UV'leri metreyle hesaplanan kutu (1 tekrar = 2 m).
@@ -736,6 +978,10 @@ public static class ParkurBuilder
 
         Button retry = NewButton(safe, "Kayıt noktası", new Vector2(-190f, -70f));
         UnityEventTools.AddPersistentListener(retry.onClick, hud.OnRetry);
+        Button gfx = NewButton(safe, "Grafik: Ultra", new Vector2(-870f, -70f));
+        hud.graphicsText = gfx.GetComponentInChildren<Text>();
+        hud.post = Camera.main.GetComponent<PostEffects>();
+        UnityEventTools.AddPersistentListener(gfx.onClick, hud.OnGraphics);
         Button home = NewButton(safe, "Merkez", new Vector2(-530f, -70f));
         UnityEventTools.AddPersistentListener(home.onClick, hud.OnHome);
     }

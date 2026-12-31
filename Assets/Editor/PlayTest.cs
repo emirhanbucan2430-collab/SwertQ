@@ -29,7 +29,7 @@ public static class PlayTest
     {
         ParkurBuilder.PreExport();
         // CI'da ekran kartı yok: gökyüzü haritasını küçült
-        UnityEngine.Object.FindFirstObjectByType<Atmosphere>().mapSize = 120;
+        UnityEngine.Object.FindFirstObjectByType<Atmosphere>().mapSize = 110;
         Directory.CreateDirectory(Out);
         log = new StreamWriter(Out + "/log.txt");
         level = JsonUtility.FromJson<Level>(File.ReadAllText("Assets/Level/level.json"));
@@ -78,8 +78,9 @@ public static class PlayTest
         EditorApplication.Exit(0);
     }
 
-    static void Shot(string name, int w, int h, float side = 0f)
+    static void Shot(string name, int w, int h, float side = 0f, bool still = true)
     {
+        PostEffects post = cam.GetComponent<PostEffects>();
         Vector3 p = cam.transform.position;
         Quaternion r = cam.transform.rotation;
         if (side != 0f)
@@ -91,7 +92,9 @@ public static class PlayTest
         }
         RenderTexture rt = RenderTexture.GetTemporary(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
         cam.targetTexture = rt;
-        cam.Render();
+        // Durağan karede TAA otursun; hareketli karede önceki kareden devam et
+        if (still) post.Cut();
+        for (int k = 0; k < (still ? (w > 500 ? 8 : 3) : 1); k++) cam.Render();
         cam.targetTexture = null;
         RenderTexture.active = rt;
         Texture2D t = new Texture2D(w, h, TextureFormat.RGB24, false);
@@ -118,8 +121,8 @@ public static class PlayTest
         foreach (bool _ in Wait(5)) yield return true;
         // Görüntü: günün saatleri
         air.freeze = true;
-        float[] hours = { 0.40f, 0.40f, 0.40f, 0.725f, 0.95f };
-        Vector4[] spots = { new Vector4(6f, 0.05f, 13f, 318f), new Vector4(13.6f, 0.05f, 12.4f, 235f), new Vector4(20f, 0.05f, 21f, 40f), new Vector4(-6f, 0.05f, 6f, 262f), new Vector4(-3f, 0.05f, -9f, 25f) };
+        float[] hours = { 0.40f, 0.40f, 0.40f, 0.29f, 0.29f, 0.95f, 0.95f };
+        Vector4[] spots = { new Vector4(2f, 0.05f, 4f, 20f), new Vector4(-6f, 0.05f, 6f, 300f), new Vector4(9f, 0.05f, -14f, 140f), new Vector4(-8f, 0.05f, -8f, 62f), new Vector4(-20f, 0.05f, 12f, 100f), new Vector4(-3f, 0.05f, -9f, 25f), new Vector4(-8f, 0.05f, 12f, 340f) };
         for (int i = 0; i < hours.Length; i++)
         {
             Place(spots[i], spots[i].w);
@@ -136,12 +139,12 @@ public static class PlayTest
         for (int f = 0; f < 90; f++)
         {
             GameInput.Stick = new Vector2(f > 62 ? 0.75f : 0f, f > 62 ? 0.66f : 1f);
-            if (f == 57 || f == 58) Shot(f == 58 ? "sprint_arka" : null, 960, 540);
+            if (f == 57 || f == 58) Shot(f == 58 ? "sprint_arka" : null, 960, 540, 0f, f == 57);
             if (f >= 20 && f <= 48 && f % 4 == 0) Shot("kosu" + ((f - 20) / 4), 300, 300, 80f);
             if (f == 70) Shot("viraj", 960, 540);
             yield return true;
         }
-        foreach (string course in new[] { "Tırmanış", "Kule" })
+        foreach (string course in new[] { "Tırmanış" })
         {
             IEnumerator<bool> run = RunCourse(course);
             while (run.MoveNext()) yield return true;

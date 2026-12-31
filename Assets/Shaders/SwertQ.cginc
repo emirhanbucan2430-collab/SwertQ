@@ -36,6 +36,14 @@ float cloudShadow(float3 w, float3 L)
     return lerp(1, 0.34, smoothstep(0.02, 0.4, cloudShape(q, c, 1)));
 }
 
+// Zeminin ıslaklığı: hem yüzey shader'ı hem ekran yansıması aynı maskeyi kullanır
+float groundWet(float3 w, out float mac, out float mac2)
+{
+    mac = tex3Dlod(_Noise, float4(w / 19.0, 0)).r;
+    mac2 = tex3Dlod(_Noise, float4(w / 6.3 + 0.3, 0)).r;
+    return smoothstep(0.50, 0.76, mac * 0.72 + mac2 * 0.28);
+}
+
 float2 skyUV(float3 d) { return d.xz / (1 + max(d.y, 0)) / 1.02 * 0.5 + 0.5; }
 float3 drift(float3 d, float2 shift)
 {

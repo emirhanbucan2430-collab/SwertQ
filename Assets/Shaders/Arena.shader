@@ -9,6 +9,7 @@ Shader "SwertQ/Arena"
         _Depth ("Derinlik (m)", Float) = 0.05
         _Neon ("Gece parıltısı", Float) = 0
         _Wet ("Islaklık", Range(0,1)) = 0
+        _Moss ("Yosun", Range(0,1)) = 0
         _Bare ("Boyasız renk", Color) = (0.62,0.6,0.57,1)
     }
     SubShader
@@ -19,7 +20,7 @@ Shader "SwertQ/Arena"
         #pragma target 3.5
         #include "SwertQLit.cginc"
         sampler2D _MainTex, _BumpMap;
-        fixed4 _Color, _Bare; float _Neon, _Glow, _Depth, _Wet, _ParallaxSteps;
+        fixed4 _Color, _Bare; float _Neon, _Glow, _Depth, _Wet, _Moss, _ParallaxSteps;
         struct Input { float2 uv_MainTex; float4 edge; float3 viewDir; float3 worldPos; float3 worldNormal; INTERNAL_DATA };
 
         void vert(inout appdata_full v, out Input o)
@@ -67,7 +68,7 @@ Shader "SwertQ/Arena"
             float2 e = IN.edge.zw - abs(IN.edge.xy);
             float2 bev = saturate(1 - e / 0.035) * step(0.01, IN.edge.zw);
             N.xy += sign(IN.edge.xy) * bev * bev * 0.9;
-            float wear = saturate(1 - min(e.x, e.y) / (0.05 + 0.07 * m.r)) * step(0.45, m.a + 0.2 * m.r);
+            float wear = saturate(1 - min(e.x, e.y) / (0.05 + 0.07 * m.r)) * step(0.45, m.a + 0.2 * m.r) * step(0.01, IN.edge.z);
             N = normalize(N);
 
             // Güneşe karşı yükseklik: derzler ve taşlar kendi gölgesini düşürür
@@ -89,7 +90,7 @@ Shader "SwertQ/Arena"
             #endif
 
             // Büyük ölçekli ton farkı: tekrar belli olmasın
-            float mac = tex3Dlod(_Noise, float4(IN.worldPos / 19.0, 0)).r, mac2 = tex3Dlod(_Noise, float4(IN.worldPos / 6.3 + 0.3, 0)).r;
+            float mac, mac2, wetness = groundWet(IN.worldPos, mac, mac2);
             float paint = m.b * (1 - wear * 0.85);
             float3 base = lerp(_Bare.rgb, _Color.rgb, lerp(1, paint, step(0.001, _Neon - 0.5)));
             float3 alb = base * m.r * 1.5 * lerp(0.74, 1.16, mac) * lerp(0.9, 1.08, mac2);
@@ -97,9 +98,14 @@ Shader "SwertQ/Arena"
             float gloss = lerp(0.16, 0.44, saturate(m.r * 0.8 + paint * 0.35 - 0.2)) * lerp(0.8, 1.15, mac2);
 
             // Su birikintisi: alçak yerlerde, yalnızca yukarı bakan yüzeyde
-            float wet = _Wet * smoothstep(0.62, 0.80, mac * 0.72 + mac2 * 0.28) * saturate(G.y * 4 - 3);
+            float wet = _Wet * wetness * saturate(G.y * 4 - 3);
             float low = tex2Dlod(_MainTex, float4(uv, 0, max(lod, 4.5))).a;
             float pool = smoothstep(0.35, 0.75, wet + 0.55 * (0.72 - low));
+            // Yosun: derzlerde ve taşların üst yüzünde
+            float mossN = tex3Dlod(_Noise, float4(IN.worldPos / 2.1 + 0.6, 0)).r;
+            float moss = _Moss * smoothstep(0.42, 0.72, (1 - mac) * 0.55 + mossN * 0.3 + (1 - m.a) * 0.38 + G.y * 0.12 - 0.1) * saturate(G.y * 0.8 + 0.45);
+            alb = lerp(alb, float3(0.13, 0.19, 0.045) * (0.45 + 1.1 * mossN) * (0.7 + 0.6 * m.r), moss * 0.92);
+            gloss = lerp(gloss, 0.12, moss);
             alb *= 1 - 0.5 * wet;
             gloss = lerp(gloss, 0.72, wet * 0.8); gloss = lerp(gloss, 0.965, pool);
             N = normalize(lerp(N, float3(0, 0, 1), saturate(wet * 0.6 + pool)));

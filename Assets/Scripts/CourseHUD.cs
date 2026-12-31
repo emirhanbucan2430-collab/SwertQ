@@ -8,9 +8,10 @@ public class CourseHUD : MonoBehaviour
 
     public Text timerText;
     public Text messageText;
+    public Text graphicsText;
+    public PostEffects post;
     public PlayerMotor player;
     public int targetFrameRate = 60;
-    public int maxShortSide = 900;
 
     string course;
     float startTime, messageUntil;
@@ -25,20 +26,11 @@ public class CourseHUD : MonoBehaviour
         Screen.sleepTimeout = SleepTimeout.NeverSleep;
         // Hangi kalite seviyesi seçili olursa olsun mobil için dengeli değerler
         QualitySettings.vSyncCount = 0;
-        QualitySettings.shadowDistance = 40f;
+        QualitySettings.shadowDistance = 48f;
         QualitySettings.skinWeights = SkinWeights.FourBones;
-        QualitySettings.antiAliasing = 2;
         QualitySettings.shadows = ShadowQuality.All;
-        QualitySettings.shadowResolution = ShadowResolution.VeryHigh;
         QualitySettings.shadowCascades = 2;
-        QualitySettings.pixelLightCount = 2;
-        // Çok yüksek çözünürlüklü ekranlarda kısa kenarı sınırla: efektler akıcı kalsın
-        int shortSide = Mathf.Min(Screen.width, Screen.height);
-        if (Application.isMobilePlatform && shortSide > maxShortSide)
-        {
-            float k = maxShortSide / (float)shortSide;
-            Screen.SetResolution(Mathf.RoundToInt(Screen.width * k), Mathf.RoundToInt(Screen.height * k), true);
-        }
+        if (graphicsText != null) graphicsText.text = "Grafik: " + PostEffects.QualityNames[Mathf.Clamp(PlayerPrefs.GetInt("grafik", 0), 0, 2)];
         homePosition = player.transform.position;
         homeRotation = player.transform.rotation;
         timerText.text = "";
@@ -106,6 +98,14 @@ public class CourseHUD : MonoBehaviour
 
     /// Düğme: son kayıt noktasına dön
     public void OnRetry() { player.Respawn(); }
+
+    /// Düğme: Ultra > Yüksek > Orta
+    public void OnGraphics()
+    {
+        post.SetQuality((post.Quality + 1) % 3);
+        graphicsText.text = "Grafik: " + PostEffects.QualityNames[post.Quality];
+        PlayerPrefs.Save();
+    }
 
     /// Düğme: merkeze dön
     public void OnHome()

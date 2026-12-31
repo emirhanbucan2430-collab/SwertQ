@@ -17,7 +17,7 @@ public class Atmosphere : MonoBehaviour
     public int mapSize = 1024;
     public bool freeze;                          // test için: saat ve bulutlar durur
 
-    const float SkyPower = 15f, SunLight = 2.35f;
+    const float SkyPower = 16f, SunLight = 3.0f;
     const int TilesX = 8, TilesY = 16;           // kare başına bir karo
 
     public Vector3 SunDirection { get; private set; }
@@ -25,7 +25,7 @@ public class Atmosphere : MonoBehaviour
     public float LightPower { get; private set; }
     public Color FogColor { get; private set; }
     public Color FogSun { get; private set; }
-    public Color RayColor { get; private set; }
+    public Color VolumeColor { get; private set; }
     public float Night { get; private set; }
 
     readonly RenderTexture[] maps = new RenderTexture[3];
@@ -246,11 +246,12 @@ public class Atmosphere : MonoBehaviour
 
         FogColor = ToColor(horizon * 0.92f);
         FogSun = ToColor(Vector3.Max(Vector3.zero, toSun - horizon) * 0.8f);
-        RayColor = moon ? Color.black : ToColor(direct * 0.32f);
+        // Alçak güneşte huzmeler belirginleşir
+        VolumeColor = ToColor(direct * (moon ? 0.9f : Mathf.Lerp(1.15f, 0.42f, Mathf.InverseLerp(0.1f, 0.6f, h))));
 
-        Shader.SetGlobalFloat("_Glow", Mathf.Lerp(0f, 2.2f, Night));
+        Shader.SetGlobalFloat("_Glow", Mathf.Lerp(0.35f, 3.4f, Night));
         Shader.SetGlobalVector("_RimColor", (avg * 0.55f + direct * 0.1f) * Mathf.Lerp(0.8f, 1.7f, Night));
-        Shader.SetGlobalFloat("_Exposure", Mathf.Lerp(0.80f, 1.5f, Night));
+        Shader.SetGlobalFloat("_Exposure", Mathf.Lerp(0.78f, 1.45f, Night));
         sky.SetFloat("_Night", Night);
         sky.SetVector("_DiscDir", moon ? md : s);
         sky.SetVector("_DiscColor", moon ? new Vector3(1.5f, 1.7f, 2f) * moonUp : direct * 14f);
@@ -264,7 +265,7 @@ public class Atmosphere : MonoBehaviour
             {
                 if (l == null) continue;
                 l.enabled = Night > 0.02f;
-                l.intensity = Night * 2.1f;
+                l.intensity = Night * 3.2f;
             }
         }
     }
