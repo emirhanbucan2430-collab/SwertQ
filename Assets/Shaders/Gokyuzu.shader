@@ -9,43 +9,46 @@ Shader "SwertQ/Gokyuzu"
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            #pragma target 3.0
+            #pragma target 3.5
             #include "UnityCG.cginc"
+            #include "SwertQ.cginc"
 
-            sampler2D _CloudA, _CloudB;
-            float _CloudBlend, _Night;
-            float3 _SkyZenith, _SkyHorizon, _SunDir, _SunDisc, _GlowColor;
+            float _Night;
+            float3 _DiscDir, _DiscColor, _HazeColor, _RidgeColor;
 
             struct v2f { float4 pos : SV_POSITION; float3 dir : TEXCOORD0; };
-            v2f vert(appdata_base v)
-            {
-                v2f o;
-                o.pos = UnityObjectToClipPos(v.vertex);
-                o.dir = v.vertex.xyz;
-                return o;
-            }
+            v2f vert(appdata_base v) { v2f o; o.pos = UnityObjectToClipPos(v.vertex); o.dir = v.vertex.xyz; return o; }
 
             float hash(float3 p) { p = frac(p * 0.3183099 + 0.1); p *= 17.0; return frac(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+            float ridge(float2 a, float k, float s)
+            {
+                float n = tex3Dlod(_Noise, float4(a.x * k + s, 0.5, a.y * k - s, 0)).r;
+                float m = tex3Dlod(_Noise, float4(a.x * k * 3.1 + s, 0.2, a.y * k * 3.1, 0)).r;
+                float f = tex3Dlod(_Noise, float4(a.x * k * 9, 0.8, a.y * k * 9 + s, 0)).g;
+                return n * 0.62 + m * 0.27 + f * 0.11;
+            }
 
             float4 frag(v2f i) : SV_Target
             {
                 float3 d = normalize(i.dir);
-                float up = saturate(d.y);
-                float3 col = lerp(_SkyHorizon, _SkyZenith, 1 - pow(1 - up, 3.2));
-                float c = saturate(dot(d, _SunDir));
-                col += _GlowColor * (pow(c, 6) * 0.35 + pow(c, 48) * 0.6);
+                float4 m = skyMap(d, 0);
+                float3 col = m.rgb;
+                float c = dot(d, _DiscDir);
 
-                float3 cell = floor(d * 190);
-                float star = step(0.9975, hash(cell)) * saturate(1 - length(frac(d * 190) - 0.5) * 2.4);
-                col += star * _Night * 1.6 * smoothstep(0.02, 0.3, d.y);
-                float3 disc = _SunDisc * smoothstep(0.99935, 0.99965, c);
+                float3 cell = floor(d * 210);
+                float h = hash(cell);
+                float star = step(0.9972, h) * saturate(1 - length(frac(d * 210) - 0.5) * 2.5) * (0.4 + 0.6 * frac(h * 971));
+                col += star * _Night * 1.5 * m.a * smoothstep(0.03, 0.3, d.y);
+                col += _DiscColor * smoothstep(0.99955, 0.99975, c) * m.a * m.a;
 
-                float2 uv = d.xz / (1 + max(d.y, 0)) / 1.02 * 0.5 + 0.5;
-                float4 cl = lerp(tex2Dlod(_CloudA, float4(uv, 0, 0)), tex2Dlod(_CloudB, float4(uv, 0, 0)), _CloudBlend);
-                float on = step(0.0, d.y);
-                cl = lerp(float4(0, 0, 0, 1), cl, on);
-                col = (col + disc) * cl.a + cl.rgb;
-                col = lerp(col, _SkyHorizon, smoothstep(0.07, -0.02, d.y));
+                // Ufukta iki sıra dağ: uzaklık hissi
+                float2 az = normalize(d.xz);
+                float e1 = 0.055 + 0.14 * ridge(az, 0.35, 0.3), e2 = 0.02 + 0.115 * ridge(az, 0.55, 0.8);
+                float w = fwidth(d.y) * 1.2 + 1e-4;
+                float3 r1 = lerp(_RidgeColor, _HazeColor, 0.78 - d.y * 1.2), r2 = lerp(_RidgeColor, _HazeColor, 0.55 - d.y * 1.6);
+                col = lerp(col, r1, smoothstep(w, -w, d.y - e1) );
+                col = lerp(col, r2, smoothstep(w, -w, d.y - e2));
+                col = lerp(col, _HazeColor, smoothstep(0.045, -0.01, d.y));
                 return float4(col, 1);
             }
             ENDCG

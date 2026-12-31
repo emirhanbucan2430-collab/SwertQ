@@ -10,23 +10,29 @@ Shader "SwertQ/Karakter"
     {
         Tags { "RenderType"="Opaque" }
         CGPROGRAM
-        #pragma surface surf Standard fullforwardshadows nofog nolightmap nodynlightmap nodirlightmap nometa
-        #pragma target 3.0
+        #pragma surface surf SwertQ fullforwardshadows nofog nolightmap nodynlightmap nodirlightmap nometa
+        #pragma target 3.5
+        #include "SwertQLit.cginc"
         sampler2D _MainTex, _BumpMap, _MetallicGlossMap;
         float3 _RimColor;
-        struct Input { float2 uv_MainTex; float3 viewDir; float3 worldNormal; INTERNAL_DATA };
-        void surf(Input IN, inout SurfaceOutputStandard o)
+        struct Input { float2 uv_MainTex; float3 viewDir; float3 worldPos; float3 worldNormal; INTERNAL_DATA };
+        void surf(Input IN, inout SurfaceOutputSwertQ o)
         {
             fixed3 c = tex2D(_MainTex, IN.uv_MainTex).rgb;
             fixed4 mg = tex2D(_MetallicGlossMap, IN.uv_MainTex);
-            // Siyah kumaş tamamen ezilmesin
-            o.Albedo = c * 1.12 + 0.012;
-            o.Normal = UnpackScaleNormal(tex2D(_BumpMap, IN.uv_MainTex), 1.15);
+            float dist = distance(IN.worldPos, _WorldSpaceCameraPos);
+            o.Albedo = c * 1.15 + 0.014;
+            // Uzakta normal zayıflar: kumaşta kum gibi titreme olmaz
+            o.Normal = UnpackScaleNormal(tex2D(_BumpMap, IN.uv_MainTex), lerp(1.1, 0.35, saturate((dist - 2.5) / 6)));
             o.Metallic = mg.r;
-            o.Smoothness = mg.a * 0.85;
-            float rim = pow(1 - saturate(dot(normalize(IN.viewDir), o.Normal)), 3.5);
-            float up = saturate(WorldNormalVector(IN, o.Normal).y * 0.5 + 0.6);
-            o.Emission = _RimColor * rim * up;
+            o.Smoothness = mg.a * lerp(0.8, 0.5, saturate((dist - 2) / 6));
+            float3 G = WorldNormalVector(IN, float3(0, 0, 1));
+            float rim = pow(1 - saturate(dot(normalize(IN.viewDir), float3(0, 0, 1))), 4);
+            o.Emission = _RimColor * rim * saturate(G.y * 0.5 + 0.55);
+            o.Occlusion = 1;
+            o.Alpha = 1;
+            o.Sun = cloudShadow(IN.worldPos, _WorldSpaceLightPos0.xyz);
+            o.WorldPos = IN.worldPos;
         }
         ENDCG
     }

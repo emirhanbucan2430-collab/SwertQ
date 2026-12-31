@@ -25,11 +25,11 @@ public class CourseHUD : MonoBehaviour
         Screen.sleepTimeout = SleepTimeout.NeverSleep;
         // Hangi kalite seviyesi seçili olursa olsun mobil için dengeli değerler
         QualitySettings.vSyncCount = 0;
-        QualitySettings.shadowDistance = 35f;
+        QualitySettings.shadowDistance = 40f;
         QualitySettings.skinWeights = SkinWeights.FourBones;
         QualitySettings.antiAliasing = 2;
         QualitySettings.shadows = ShadowQuality.All;
-        QualitySettings.shadowResolution = ShadowResolution.High;
+        QualitySettings.shadowResolution = ShadowResolution.VeryHigh;
         QualitySettings.shadowCascades = 2;
         QualitySettings.pixelLightCount = 2;
         // Çok yüksek çözünürlüklü ekranlarda kısa kenarı sınırla: efektler akıcı kalsın

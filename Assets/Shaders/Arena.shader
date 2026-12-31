@@ -1,35 +1,111 @@
-// Haritanın tüm yüzeyleri: beton dokusu, ızgara çizgileri, gece parlayan kenar.
+// Harita yüzeyleri: parallax derinlik, derz içine düşen gölge, aşınmış kenar, ıslaklık, gökyüzü yansıması.
 Shader "SwertQ/Arena"
 {
     Properties
     {
         _Color ("Renk", Color) = (1,1,1,1)
-        _MainTex ("Izgara", 2D) = "white" {}
-        _Detail ("Beton", 2D) = "gray" {}
+        _MainTex ("Ton (R) AO (G) Boya (B) Yükseklik (A)", 2D) = "gray" {}
         [Normal] _BumpMap ("Normal", 2D) = "bump" {}
+        _Depth ("Derinlik (m)", Float) = 0.05
         _Neon ("Gece parıltısı", Float) = 0
+        _Wet ("Islaklık", Range(0,1)) = 0
+        _Bare ("Boyasız renk", Color) = (0.62,0.6,0.57,1)
     }
     SubShader
     {
         Tags { "RenderType"="Opaque" }
         CGPROGRAM
-        #pragma surface surf Standard fullforwardshadows nofog nolightmap nodynlightmap nodirlightmap nometa
-        #pragma target 3.0
-        sampler2D _MainTex, _Detail, _BumpMap;
-        fixed4 _Color; float _Neon, _Glow;
-        struct Input { float2 uv_MainTex; };
-        void surf(Input IN, inout SurfaceOutputStandard o)
+        #pragma surface surf SwertQ fullforwardshadows vertex:vert nofog nolightmap nodynlightmap nodirlightmap nometa
+        #pragma target 3.5
+        #include "SwertQLit.cginc"
+        sampler2D _MainTex, _BumpMap;
+        fixed4 _Color, _Bare; float _Neon, _Glow, _Depth, _Wet, _ParallaxSteps;
+        struct Input { float2 uv_MainTex; float4 edge; float3 viewDir; float3 worldPos; float3 worldNormal; INTERNAL_DATA };
+
+        void vert(inout appdata_full v, out Input o)
         {
-            float2 uv = IN.uv_MainTex;
-            fixed3 grid = tex2D(_MainTex, uv).rgb;
-            fixed det = tex2D(_Detail, uv * 0.73).r;
-            fixed mac = tex2D(_Detail, uv * 0.057 + 0.31).r;
-            float lineMask = saturate((grid.r - 0.93) * 18);
-            o.Albedo = _Color.rgb * grid * (0.62 + 0.5 * det) * (0.72 + 0.55 * mac);
-            o.Normal = UnpackScaleNormal(tex2D(_BumpMap, uv * 0.73), 0.8);
-            o.Smoothness = lerp(0.12, 0.42, det * mac * 1.6);
+            UNITY_INITIALIZE_OUTPUT(Input, o);
+            o.edge = v.texcoord1;        // xy: yüzdeki konum (m), zw: yarı boyut
+        }
+
+        void surf(Input IN, inout SurfaceOutputSwertQ o)
+        {
+            float2 uv = IN.uv_MainTex, dx = ddx(uv), dy = ddy(uv);
+            float3 V = normalize(IN.viewDir);
+            float dist = distance(IN.worldPos, _WorldSpaceCameraPos);
+            float near = saturate((17 - dist) / 7);
+            float scale = _Depth * 0.5 * near;            // 1 uv = 2 m
+            float2 span = V.xy / max(V.z, 0.22) * scale;
+            float h = 1;
+
+            if (near > 0.01)
+            {
+                int n = (int)clamp(lerp(_ParallaxSteps, _ParallaxSteps * 0.4, V.z), 4, 24);
+                float st = 1.0 / n, layer = 1, ph = 1;
+                float2 p = uv;
+                h = tex2Dgrad(_MainTex, p, dx, dy).a;
+                [loop] for (int i = 0; i < 24; i++)
+                {
+                    if (i >= n || h >= layer) break;
+                    ph = h; layer -= st; p -= span * st;
+                    h = tex2Dgrad(_MainTex, p, dx, dy).a;
+                }
+                float a = h - layer, b = (layer + st) - ph;
+                p += span * st * saturate(a / max(a + b, 1e-4));
+                uv = p;
+            }
+
+            fixed4 m = tex2Dgrad(_MainTex, uv, dx, dy);
+            float3 N = UnpackNormal(tex2Dgrad(_BumpMap, uv, dx, dy));
+            float3 T = WorldNormalVector(IN, float3(1, 0, 0)), B = WorldNormalVector(IN, float3(0, 1, 0)), G = WorldNormalVector(IN, float3(0, 0, 1));
+
+            // Kenar pahı ve aşınma
+            float2 e = IN.edge.zw - abs(IN.edge.xy);
+            float2 bev = saturate(1 - e / 0.035) * step(0.01, IN.edge.zw);
+            N.xy += sign(IN.edge.xy) * bev * bev * 0.9;
+            float wear = saturate(1 - min(e.x, e.y) / (0.05 + 0.07 * m.r)) * step(0.45, m.a + 0.2 * m.r);
+            N = normalize(N);
+
+            // Güneşe karşı yükseklik: derzler ve taşlar kendi gölgesini düşürür
+            float sun = cloudShadow(IN.worldPos, _WorldSpaceLightPos0.xyz);
+            #ifdef UNITY_PASS_FORWARDBASE
+            if (near > 0.01)
+            {
+                float3 Lw = _WorldSpaceLightPos0.xyz;
+                float3 L = float3(dot(Lw, T), dot(Lw, B), dot(Lw, G));
+                if (L.z > 0.02)
+                {
+                    float2 ls = L.xy / max(L.z, 0.15) * scale; float occ = 0, h0 = m.a;
+                    [unroll] for (int k = 1; k <= 6; k++) { float f = k / 6.0 * (1 - h0); occ = max(occ, (tex2Dgrad(_MainTex, uv + ls * f, dx, dy).a - h0 - f) * (1.25 - k / 8.0)); }
+                    sun *= 1 - saturate(occ * 7) * near;
+                }
+            }
+            #endif
+
+            // Büyük ölçekli ton farkı: tekrar belli olmasın
+            float mac = tex3Dlod(_Noise, float4(IN.worldPos / 19.0, 0)).r, mac2 = tex3Dlod(_Noise, float4(IN.worldPos / 6.3 + 0.3, 0)).r;
+            float paint = m.b * (1 - wear * 0.85);
+            float3 base = lerp(_Bare.rgb, _Color.rgb, lerp(1, paint, step(0.001, _Neon - 0.5)));
+            float3 alb = base * m.r * 1.5 * lerp(0.74, 1.16, mac) * lerp(0.9, 1.08, mac2);
+            alb = lerp(alb, alb * 1.35 + 0.03, wear * 0.6);
+            float gloss = lerp(0.16, 0.44, saturate(m.r * 0.8 + paint * 0.35 - 0.2)) * lerp(0.8, 1.15, mac2);
+
+            // Su birikintisi: alçak yerlerde, yalnızca yukarı bakan yüzeyde
+            float wet = _Wet * smoothstep(0.62, 0.80, mac * 0.72 + mac2 * 0.28) * saturate(G.y * 4 - 3);
+            float pool = wet * smoothstep(0.95, 0.72, m.a - 0.12 * wet);
+            alb *= 1 - 0.5 * wet;
+            gloss = lerp(gloss, 0.72, wet * 0.8); gloss = lerp(gloss, 0.965, pool);
+            N = normalize(lerp(N, float3(0, 0, 1), pool * 0.96));
+
+            o.Albedo = alb;
+            o.Normal = N;
+            o.Smoothness = gloss;
             o.Metallic = 0;
-            o.Emission = _Color.rgb * lineMask * _Neon * _Glow;
+            o.Occlusion = lerp(m.g, 1, pool);
+            o.Emission = _Color.rgb * smoothstep(0.34, 0.1, m.a) * saturate(_Neon) * _Glow;
+            o.Alpha = 1;
+            o.Sun = sun;
+            o.WorldPos = IN.worldPos;
         }
         ENDCG
     }

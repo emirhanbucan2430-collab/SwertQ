@@ -115,15 +115,18 @@ public static class PlayTest
     {
         foreach (bool _ in Wait(5)) yield return true;
         // Görüntü: günün saatleri
-        float[] hours = { 0.29f, 0.45f, 0.735f, 0.95f };
+        air.freeze = true;
+        float[] hours = { 0.29f, 0.42f, 0.725f, 0.95f, 0.36f, 0.36f };
+        Vector4[] spots = { new Vector4(-3f, 0.05f, -9f, 60f), new Vector4(6f, 0.05f, 13f, 318f), new Vector4(-6f, 0.05f, 6f, 262f), new Vector4(-3f, 0.05f, -9f, 25f), new Vector4(8.2f, 0.05f, 10.8f, 62f), new Vector4(21f, 0.05f, 19.5f, 40f) };
         for (int i = 0; i < hours.Length; i++)
         {
-            Place(new Vector3(-3f, 0.05f, -9f), i == 2 ? 292f : i == 0 ? 60f : 25f);
-            air.SetTime(hours[i]);
+            Place(spots[i], spots[i].w);
+            if (i != 5) air.SetTime(hours[i]);
             foreach (bool _ in Wait(8)) yield return true;
             Shot("saat" + i, 960, 540);
         }
         air.SetTime(0.36f);
+        air.freeze = true;
         Shot("yuz", 640, 640, 14f);
         yield return true;
 

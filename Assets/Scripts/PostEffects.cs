@@ -8,9 +8,15 @@ public class PostEffects : MonoBehaviour
     public Atmosphere atmosphere;
     public Transform hero;
     [Range(0f, 1f)] public float motionBlur = 0.55f;
-    [Range(0f, 1f)] public float bloom = 0.32f;
-    public float fogDensity = 0.011f;
-    public float fogFalloff = 0.11f;
+    [Range(0f, 1f)] public float bloom = 0.26f;
+    [Range(0f, 3f)] public float colorBounce = 1.5f;   // yüzeyden yüzeye yansıyan renk
+    [Range(0f, 1f)] public float contactShadow = 0.92f;
+    public float fogDensity = 0.0019f;
+    public float fogFalloff = 0.05f;
+
+    /// 0 tam kalite; telefon yetişemezse kendiliğinden artar.
+    public int QualityLevel { get; private set; }
+    float slow;
 
     Camera cam;
     Material mat;
@@ -23,6 +29,25 @@ public class PostEffects : MonoBehaviour
         cam.depthTextureMode |= DepthTextureMode.Depth;
         cam.allowHDR = true;
         mat = new Material(shader);
+    }
+
+    void Start() { ApplyQuality(); }
+
+    void Update()
+    {
+        // 45 FPS altı birkaç saniye sürerse bir kademe hafiflet
+        if (!Application.isMobilePlatform || Time.timeSinceLevelLoad < 4f || QualityLevel >= 3) return;
+        slow = Mathf.Clamp(slow + (Time.unscaledDeltaTime > 1f / 45f ? 1f : -0.6f) * Mathf.Min(Time.unscaledDeltaTime, 0.1f), 0f, 3f);
+        if (slow < 3f) return;
+        slow = 0f;
+        QualityLevel++;
+        ApplyQuality();
+    }
+
+    void ApplyQuality()
+    {
+        Shader.SetGlobalFloat("_ParallaxSteps", QualityLevel == 0 ? 20f : QualityLevel == 1 ? 12f : 7f);
+        if (QualityLevel == 2) { QualitySettings.antiAliasing = 0; Screen.SetResolution(Screen.width * 5 / 6, Screen.height * 5 / 6, true); }
     }
 
     void OnDisable() { if (mat != null) Destroy(mat); }
@@ -47,7 +72,7 @@ public class PostEffects : MonoBehaviour
         Vector3 h = hero.position;
         mat.SetVector("_Hero", new Vector4(h.x, h.y, h.z, 0.95f));
         mat.SetFloat("_Frame", Time.frameCount % 8);
-        mat.SetFloat("_FogDensity", fogDensity * Mathf.Lerp(1f, 1.5f, atmosphere.Night));
+        mat.SetFloat("_FogDensity", fogDensity * Mathf.Lerp(1f, 1.3f, atmosphere.Night));
         mat.SetFloat("_FogFalloff", fogFalloff);
         mat.SetVector("_FogColor", (Vector4)atmosphere.FogColor);
         mat.SetVector("_FogSun", (Vector4)atmosphere.FogSun);
@@ -56,6 +81,28 @@ public class PostEffects : MonoBehaviour
         mat.SetFloat("_BloomAmount", bloom);
 
         int w = src.width, ht = src.height;
+        // Temas gölgesi ve renk yansıması: yarım çözünürlük + iki yönlü bulanıklık
+        bool gi = QualityLevel < 3;
+        int gd = QualityLevel == 0 ? 2 : 3;
+        RenderTexture g1 = null;
+        if (gi)
+        {
+            Vector3 lv = transform.InverseTransformDirection(atmosphere.LightDirection);
+            mat.SetVector("_LightView", new Vector4(lv.x, lv.y, lv.z, atmosphere.LightPower));
+            g1 = Temp(w / gd, ht / gd, RenderTextureFormat.ARGBHalf);
+            RenderTexture g2 = Temp(w / gd, ht / gd, RenderTextureFormat.ARGBHalf);
+            Graphics.Blit(src, g1, mat, 5);
+            mat.SetVector("_BlurStep", new Vector4(1f / g1.width, 0f, 0f, 0f));
+            Graphics.Blit(g1, g2, mat, 6);
+            mat.SetVector("_BlurStep", new Vector4(0f, 1f / g1.height, 0f, 0f));
+            g1.DiscardContents();
+            Graphics.Blit(g2, g1, mat, 6);
+            RenderTexture.ReleaseTemporary(g2);
+            mat.SetTexture("_GI", g1);
+        }
+        mat.SetFloat("_GIAmount", gi ? colorBounce : 0f);
+        mat.SetFloat("_AOAmount", gi ? contactShadow : 0f);
+
         RenderTexture main = RenderTexture.GetTemporary(w, ht, 0, src.format);
         Graphics.Blit(src, main, mat, 0);
 
@@ -81,6 +128,7 @@ public class PostEffects : MonoBehaviour
         mat.SetTexture("_Bloom", b1);
         mat.SetTexture("_Rays", rays);
         Graphics.Blit(main, dst, mat, 4);
+        if (g1 != null) RenderTexture.ReleaseTemporary(g1);
         RenderTexture.ReleaseTemporary(main);
         RenderTexture.ReleaseTemporary(b1);
         RenderTexture.ReleaseTemporary(b2);

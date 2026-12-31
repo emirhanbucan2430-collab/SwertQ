@@ -75,9 +75,11 @@ public static class ParkurBuilder
         Directory.CreateDirectory(GeneratedDir);
         AssetDatabase.Refresh();
 
-        ImportTexture("Assets/Textures/Grid.png", TextureImporterType.Default, true, 512);
-        ImportTexture("Assets/Textures/Beton.png", TextureImporterType.Default, false, 512);
-        ImportTexture("Assets/Textures/BetonNormal.png", TextureImporterType.NormalMap, false, 512);
+        foreach (string set in new[] { "Zemin", "Panel", "Kaya" })
+        {
+            ImportTexture("Assets/Textures/" + set + "_M.png", TextureImporterType.Default, false, 1024);
+            ImportTexture("Assets/Textures/" + set + "_N.png", TextureImporterType.NormalMap, false, 1024);
+        }
         ImportTexture("Assets/Textures/UICircle.png", TextureImporterType.Sprite, true, 256);
         ImportTexture("Assets/Textures/UIRing.png", TextureImporterType.Sprite, true, 256);
         ImportTexture("Assets/Textures/UIArrow.png", TextureImporterType.Sprite, true, 128);
@@ -220,7 +222,7 @@ public static class ParkurBuilder
         {
             if (type == TextureImporterType.Default) ti.sRGBTexture = sRGB;
             ti.mipmapEnabled = true;
-            ti.anisoLevel = 4;
+            ti.anisoLevel = 8;
             ti.wrapMode = TextureWrapMode.Repeat;
             foreach (string platform in new[] { "Android", "iPhone" })
             {
@@ -291,14 +293,14 @@ public static class ParkurBuilder
         string hex;
         switch (key)
         {
-            case "ground": hex = "#7E8791"; break;
-            case "wall": hex = "#4A525D"; break;
-            case "rock": hex = "#6E6478"; break;
-            case "green": hex = "#3FB56E"; break;
-            case "blue": hex = "#3B82DE"; break;
-            case "orange": hex = "#F08A38"; break;
-            case "red": hex = "#DE4653"; break;
-            case "purple": hex = "#8C5BE0"; break;
+            case "ground": hex = "#A7A39A"; break;
+            case "wall": hex = "#8E8A84"; break;
+            case "rock": hex = "#9A8C86"; break;
+            case "green": hex = "#4DAA72"; break;
+            case "blue": hex = "#4A86CF"; break;
+            case "orange": hex = "#E88A42"; break;
+            case "red": hex = "#D44F55"; break;
+            case "purple": hex = "#8A66CC"; break;
             case "finish": hex = "#F2C83A"; break;
             default: hex = "#AEB6BF"; break;
         }
@@ -311,10 +313,13 @@ public static class ParkurBuilder
     {
         Material m = NewMaterial("Mat_" + key, "SwertQ/Arena");
         m.SetColor("_Color", CourseColor(key));
-        m.SetTexture("_MainTex", Tex("Assets/Textures/Grid.png"));
-        m.SetTexture("_Detail", Tex("Assets/Textures/Beton.png"));
-        m.SetTexture("_BumpMap", Tex("Assets/Textures/BetonNormal.png"));
-        m.SetFloat("_Neon", key == "ground" ? 0.12f : key == "wall" || key == "rock" ? 0f : key == "grey" ? 0.2f : 1f);
+        bool stone = key == "ground", rock = key == "wall" || key == "rock";
+        string set = stone ? "Zemin" : rock ? "Kaya" : "Panel";
+        m.SetTexture("_MainTex", Tex("Assets/Textures/" + set + "_M.png"));
+        m.SetTexture("_BumpMap", Tex("Assets/Textures/" + set + "_N.png"));
+        m.SetFloat("_Depth", stone ? 0.055f : rock ? 0.11f : 0.04f);
+        m.SetFloat("_Neon", stone || rock ? 0f : 1f);
+        m.SetFloat("_Wet", stone ? 0.85f : key == "grey" ? 0.4f : 0f);
         return m;
     }
 
@@ -326,6 +331,8 @@ public static class ParkurBuilder
         m.SetTexture("_MetallicGlossMap", Tex("Assets/Character/Heroine_Metallic.png"));
         return m;
     }
+
+    static Material SignMaterial() { return NewMaterial("Mat_Tabela", "SwertQ/Tabela"); }
 
     /// Bulut ve sisin kullandığı 64³ gürültü dokusu
     static Texture3D NoiseTexture()
@@ -470,9 +477,15 @@ public static class ParkurBuilder
             rt.sizeDelta = new Vector2(800f, 150f);
             rt.localScale = Vector3.one * (s.height / 100f);
             rt.SetPositionAndRotation(s.pos, Quaternion.Euler(0f, s.yaw, 0f));
-            Text t = NewText(go.transform, "Yazı", 90, TextAnchor.MiddleCenter);
-            t.text = s.text;
-            Stretch((RectTransform)t.transform);
+            // İki yüzlü: arkadan bakınca ters yazı görünmesin
+            for (int side = 0; side < 2; side++)
+            {
+                Text t = NewText(go.transform, "Yazı", 90, TextAnchor.MiddleCenter);
+                t.text = s.text;
+                t.material = SignMaterial();
+                Stretch((RectTransform)t.transform);
+                t.transform.localRotation = Quaternion.Euler(0f, side * 180f, 0f);
+            }
         }
     }
 
@@ -483,6 +496,7 @@ public static class ParkurBuilder
         List<Vector3> v = new List<Vector3>();
         List<Vector3> n = new List<Vector3>();
         List<Vector2> uv = new List<Vector2>();
+        List<Vector4> edge = new List<Vector4>();   // yüzdeki konum ve yarı boyut: kenar aşınması için
         List<int> tri = new List<int>();
         Vector3 h = size * 0.5f;
         foreach (Vector3 normal in normals)
@@ -500,6 +514,7 @@ public static class ParkurBuilder
                 v.Add(normal * hn + a * (ha * sa[k]) + b * (hb * sb[k]));
                 n.Add(normal);
                 uv.Add(new Vector2(ha * sa[k], hb * sb[k]) * 0.5f);
+                edge.Add(new Vector4(ha * sa[k], hb * sb[k], ha, hb));
             }
             tri.AddRange(new[] { i, i + 1, i + 2, i, i + 2, i + 3 });
         }
@@ -507,6 +522,7 @@ public static class ParkurBuilder
         m.SetVertices(v);
         m.SetNormals(n);
         m.SetUVs(0, uv);
+        m.SetUVs(1, edge);
         m.SetTriangles(tri, 0);
         m.RecalculateTangents();
         m.RecalculateBounds();
